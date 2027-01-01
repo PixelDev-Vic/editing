@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kinetic flow</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+:root{--bg:#f3ead7;--ink:#171310;--hot:#ff4b1f;--deep:#1d3bff}
+#root{background:var(--bg);color:var(--ink);font-family:Anton;text-transform:uppercase}
+.s{position:absolute;inset:0;overflow:hidden}
+.cam{position:absolute;inset:0}
+h1{font-weight:400;line-height:.92;letter-spacing:-.01em;position:absolute;left:84px;white-space:nowrap}
+#a,#d{background:var(--bg)}#b{background:var(--hot);color:var(--ink)}#c{background:var(--ink);color:var(--bg)}
+.dot{position:absolute;border-radius:50%;background:var(--hot)}
+.bar{position:absolute;background:var(--deep)}
+.small{position:absolute;left:88px;font:700 52px/1.15 "Familjen Grotesk";text-transform:none;letter-spacing:-.01em}
+</style></head><body>
+<div id="root" data-composition-id="kinetic-flow" data-start="0" data-duration="7" data-width="1080" data-height="1920" data-fps="30" data-bpm="120">
+  <section class="s" id="a"><div class="cam" id="camA">
+    <div class="dot" id="dot" style="width:300px;height:300px;left:640px;top:250px"></div>
+    <h1 id="a1" style="top:560px">Motion</h1><h1 id="a2" style="top:808px">never</h1><h1 id="a3" style="top:1072px">stops</h1></div></section>
+  <section class="s" id="b"><div class="cam" id="camB"><div class="bar" id="bar" style="left:84px;top:612px;width:804px;height:26px;background:var(--ink)"></div>
+    <h1 id="b1" style="top:670px">It hands</h1><h1 id="b2" style="top:910px">off.</h1><p class="small" id="b3" style="top:1262px;width:760px">No gaps. No dead stops.</p></div></section>
+  <section class="s" id="c"><div class="cam" id="camC"><div class="dot" id="dot2" style="background:var(--deep);width:520px;height:520px;left:280px;top:560px"></div><h1 id="c1" style="top:690px;left:84px">Flow</h1></div></section>
+  <section class="s" id="d"><h1 id="d1" style="top:560px">Motion</h1></section>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+const { f } = RS;
+RS.ready(tl => {
+  RS.fit('#a1,#d1', 804); RS.fit('#a2', 700); RS.fit('#a3', 760); RS.fit('#b1', 804); RS.fit('#b2', 520); RS.fit('#c1', 730);
+  const a2 = RS.split('#a2', { by: 'char', mask: true }), a3 = RS.split('#a3', { by: 'char', mask: true });
+  const b1 = RS.split('#b1', { by: 'char', mask: true }), b2 = RS.split('#b2', { by: 'char', mask: true }), b3 = RS.split('#b3', { by: 'word', mask: true }), c1 = RS.split('#c1', { by: 'char', mask: true });
+
+  // A: the hook is readable on frame 0 and the dot is already falling. Type answers it, the camera never rests.
+  RS.push(tl, '#camA', { at: 0, dur: 2.5, from: 1.0, to: 1.05 });
+  tl.fromTo('#dot', { x: -760, scale: .55 }, { x: 0, scale: 1, duration: f(26), ease: 'rs.enter' }, 0);
+  tl.fromTo('#dot', { y: -520 }, { y: 0, duration: f(20), ease: 'bounce.out' }, 0);
+  const rise = (els, at, d = 17, amt = f(7)) => tl.fromTo(els, { yPercent: 150, rotation: 6 }, { yPercent: 0, rotation: 0, duration: f(d), ease: 'rs.enter', stagger: RS.stag(amt, .7) }, at);
+  rise(a2, f(2)); rise(a3, f(11), 19);                                                                       // word one is already readable on frame 0
+  tl.to('#dot', { x: -250, y: 1180, scale: .62, duration: f(18), ease: 'rs.move' }, f(29));                // on-screen travel keeps the middle alive
+  tl.to(a2, { color: '#ff4b1f', duration: f(4), stagger: f(1.2), ease: 'none' }, f(40));
+  tl.to('#dot', { scale: 9, duration: f(17), ease: 'rs.exit' }, RS.beat(4) - f(12));                      // the dot becomes scene B
+  // B: picks up the growth and keeps pushing
+  tl.fromTo('#b', { autoAlpha: 0 }, { autoAlpha: 1, duration: f(1), ease: 'none' }, RS.beat(4) + f(3)).set('#a', { autoAlpha: 0 }, RS.beat(4) + f(5));
+  RS.push(tl, '#camB', { at: RS.beat(4), dur: 2.7, from: 1.1, to: 1.0 });
+  tl.fromTo('#bar', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: f(20), ease: 'rs.enter' }, RS.beat(4) + f(2));
+  rise(b1, RS.beat(4) + f(4), 18, f(8)); rise(b2, RS.beat(5) + f(1), 18, f(5));
+  tl.fromTo(b3, { yPercent: 150 }, { yPercent: 0, duration: f(16), ease: 'rs.enterSoft', stagger: RS.stag(f(9), .8) }, RS.beat(5) + f(9));
+  tl.to('#bar', { y: 800, scaleX: .36, duration: f(24), ease: 'rs.move' }, RS.beat(6) - f(3));
+  tl.to('#bar', { scaleX: 1, duration: f(22), ease: 'rs.swing' }, RS.beat(7) + f(5));                      // a second beat so the reading hold stays alive
+  RS.handoff(tl, '#b', '#c', RS.beat(9), { axis: 'y', dir: -1 });
+  // C: lands, breathes, returns to the opening pose so the loop closes
+  RS.push(tl, '#camC', { at: RS.beat(9) - f(1), dur: 2.6, from: 1.0, to: 1.08 });
+  tl.fromTo('#dot2', { scale: .1 }, { scale: 1, duration: f(24), ease: 'rs.over' }, RS.beat(9) + f(2));
+  rise(c1, RS.beat(9) + f(8), 20, f(6));
+  tl.to('#dot2', { scale: 1.14, duration: f(20), ease: 'rs.swing' }, RS.beat(9) + f(26));
+  // D repeats frame 0, so the last push lands exactly where the reel restarts
+  tl.to('#dot2', { scale: .8, duration: f(16), ease: 'rs.antic' }, RS.duration - f(28));
+  RS.handoff(tl, '#c', '#d', RS.duration - f(13), { axis: 'y', dir: -1, dur: 21 });
+  RS.boil('#dot,#dot2', { fps: 10, px: .8, deg: 0 }); RS.grain({ amount: .1 });
+  RS.sfx(f(8), 'pop', { gain: -8 }); RS.sfx(RS.beat(4), 'whoosh', { gain: -10 }); RS.sfx(RS.beat(9), 'whoosh', { gain: -8 }); RS.sfx(RS.beat(9) + f(4), 'impact', { gain: -8 }); RS.sfx(RS.duration - f(13), 'whoosh', { gain: -12 });
+});
+</script></body></html>
