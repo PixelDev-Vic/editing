@@ -2,13 +2,13 @@
 <link rel="stylesheet" href="../../rs/fonts/fonts.css"><link rel="stylesheet" href="../lib/deck.css">
 <style>
 /* One family, two sizes, one red. Six columns: 72 margin, 136 column, 24 gutter. Column starts 72 232 392 552 712 872. */
-:root{--paper:#f2f2ee;--ink:#101010;--red:#ea2a1a;--c2:232px;--c3:392px;--c4:552px;--c5:712px}
+:root{--paper:#f2f2ee;--ink:#101010;--red:#f0381f;--c2:232px;--c3:392px;--c4:552px;--c5:712px}
 body{font-family:"Inter Tight";font-weight:500;color:var(--ink)}
 .bg{background:var(--paper)}.bg.ink{background:var(--ink)}.bg.red{background:var(--red)}
 .sl{color:var(--ink)}.sl.ink{color:var(--paper)}
 .h{font-weight:600;line-height:.9;letter-spacing:-.052em;margin-left:-.045em}
 .h em{color:var(--red)}.red .h em{color:var(--paper)}
-.b{line-height:1.27;letter-spacing:-.015em;font-weight:500}
+.b{text-wrap:pretty;line-height:1.27;letter-spacing:-.015em;font-weight:500}
 .run{position:absolute;left:0;right:0;top:0;height:60px}
 .tall .run{top:196px}
 .run span{position:absolute;top:22px;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:36px}
@@ -27,10 +27,10 @@ svg.geo{position:absolute;left:0;top:0}
 </style></head><body><div id="deck"></div>
 <script src="../lib/deck.js"></script>
 <script>
-const RED = '#ea2a1a', INKC = '#101010', PAPER = '#f2f2ee';
+const RED = '#f0381f', INKC = '#101010', PAPER = '#f2f2ee';
 const PICK = { cover: ['paper'], statement: ['paper', 'ink', 'red'], comparison: ['paper'], number: ['red', 'ink'], steps: ['paper'], image: ['paper'], quote: ['ink', 'red'], list: ['paper'], cta: ['red'] };
 DECK.run({
-  tone(s, c, all) { const prev = all[c.i - 1]?.tone, l = PICK[s.type], k = s.type === 'statement' ? c.occ % l.length : 0, r = [...l.slice(k), ...l.slice(0, k)]; return r.find(t => t !== prev || t === 'paper') || r[0]; },
+  tone: (s, c, all) => DECK.tone(PICK[s.type], c, all, 'paper'),
   pages: {
     cover: (s, c) => { const im = c.im, t = c.V; return `${im && !im.cut ? `<canvas data-im="full" style="left:0;top:${t ? 0 : c.H * .42}px" width="1080" height="${t ? c.H : c.H * .58}"></canvas>` : ''}
         <div class="a" ${im && !im.cut && t ? 'data-plate' : ''} style="left:72px;right:72px;top:${t ? 290 : 112}px">${c.T('h t', s.title, { min: 88, max: im ? (t ? 200 : 168) : 236, lines: im ? 5 : 6, h: im ? c.H * (t ? .36 : .40) : c.H * .66 })}</div>
@@ -38,18 +38,19 @@ DECK.run({
         <div class="a" style="left:72px;width:${im ? 320 : 620}px;bottom:${c.mb + (t ? 60 : 0)}px"><div class="rule" style="width:${im ? 136 : 296}px;margin-bottom:22px"></div>${c.T('b t', s.sub, { min: 34, max: 42, lines: 4, css: 'font-weight:600' })}${s.kicker ? c.T('b t', s.kicker, { min: 32, max: 34, lines: 3, css: 'margin-top:20px' }) : ''}</div>`; },
     statement: (s, c) => { const v = c.occ % 3, n = s.n ?? '';
       if (v === 1) return `<div class="big" data-deco style="left:${String(n).length > 1 ? -60 : 40}px;top:${c.mt + 46}px;font-size:${c.V ? 760 : 640}px;color:var(--red)">${n}</div><div class="a" style="left:var(--c4);right:72px;top:${c.mt + 46}px">${c.T('b', s.body, { min: 34, max: 42, lines: 12, h: c.ch * .46 })}</div><div class="a" style="left:72px;right:72px;bottom:${c.mb}px">${c.T('h t', s.title, { min: 84, max: 212, lines: 4, h: c.ch * .44 })}</div>`;
-      if (v === 2) return `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 84, max: 212, lines: 4, h: c.ch * .44 })}</div><div class="big" data-deco style="right:-70px;bottom:${c.V ? 200 : -40}px;font-size:${c.V ? 900 : 860}px;color:var(--ink)">${n}</div><div class="a" style="left:72px;width:456px;bottom:${c.mb}px">${c.T('b', s.body, { min: 34, max: 42, lines: 12, h: c.ch * .42, css: 'font-weight:600' })}</div>`;
+      if (v === 2) return `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 84, max: 212, lines: 4, h: c.ch * .44 })}</div><div class="big" data-deco style="right:${String(n).length > 1 ? 40 : 10}px;bottom:${c.V ? 200 : -40}px;font-size:${c.V ? 900 : 860}px;color:var(--ink)">${n}</div><div class="a" style="left:72px;width:500px;bottom:${c.mb}px">${c.T('b', s.body, { min: 34, max: 42, lines: 12, h: c.ch * .42, css: 'font-weight:600' })}</div>`;
       return `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 84, max: 212, lines: 4, h: c.ch * .48 })}</div><div class="big" data-deco style="left:52px;bottom:${c.mb + 8}px;font-size:420px">${n}</div><div class="a" style="left:var(--c3);right:72px;bottom:${c.mb}px"><div class="rule" style="margin-bottom:26px"></div>${c.T('b', s.body, { min: 34, max: 44, lines: 9, h: c.ch * .36 })}</div>`; },
     comparison: (s, c) => { const row = (p, y, h, dark) => `<div class="cmp" style="top:${y}px;height:${h}px;${dark ? 'background:var(--ink);color:var(--paper)' : ''}"><div class="a" style="left:72px;width:456px;top:${dark ? 44 : 20}px"><div class="lab">${c.T('h nw', p.label, { min: 60, max: 128, lines: 1, css: 'width:470px' })}${dark ? '' : `<i class="a strike" style="left:-14px;height:20px;background:var(--red)"></i>`}</div></div><div class="a" data-box style="left:var(--c4);right:72px;top:${dark ? 44 : 20}px;height:${h - 60}px"><ul>${(p.items || []).map(i => c.T('t', i, { min: 32, max: 40, lines: 3, tag: 'li' })).join('')}</ul></div></div>`; const y = c.H * (c.V ? .42 : .385), h = (c.H - y) / 2;
       return `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 72, max: 148, lines: 3, h: y - c.mt - 96 })}</div>${row(s.left, y, h - 20, 0)}${row(s.right, y + h - 20, h + 20, 1)}`; },
-    number: (s, c) => `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 64, max: 120, lines: 3, h: c.ch * .24 })}</div>
-        <div class="a" style="left:${c.im ? 20 : 20}px;top:${c.H * (c.V ? .36 : .325)}px;width:1080px">${c.T('h nw', s.value, { min: 200, max: 820, lines: 1, glue: false, css: 'letter-spacing:-.085em;line-height:.74;color:var(--ink);padding:.02em 0' })}</div>
-        ${c.im ? `<canvas data-im="cut" style="left:560px;top:${c.H * (c.V ? .30 : .25)}px" width="640" height="${c.H * .68}"></canvas>` : ''}
-        <div class="a" style="left:72px;width:${c.im ? 560 : 776}px;bottom:${c.mb}px">${s.unit ? `<div class="h" style="font-size:112px;margin-bottom:24px">${c.esc(s.unit)}</div>` : ''}${c.T('b', s.body, { min: 34, max: 40, lines: 8, css: 'font-weight:600' })}${s.source ? `<div class="b" style="font-size:30px;margin-top:16px">${c.rich(s.source)}</div>` : ''}</div>`,
-    steps: (s, c) => { const n = s.items.length, y0 = c.H * (c.V ? .44 : .43), h = (c.H - c.mb - y0) / n, ind = n > 3 ? 80 : 160; return `${c.im ? `<canvas data-im="cut" style="left:${c.V ? 560 : 590}px;top:${c.V ? 230 : 20}px" width="470" height="${c.H * .5}"></canvas>` : ''}
+    number: (s, c) => `<div class="a col" data-box style="left:72px;right:72px;top:${c.mt + 40}px;bottom:${c.mb}px;justify-content:space-between">
+          ${c.T('h t', s.title, { min: 64, max: 124, lines: 3, h: c.ch * .24 })}
+          <div style="width:${c.im ? 600 : 936}px">${c.T('h nw', s.value, { min: 150, max: c.im ? 500 : 820, lines: 1, glue: false, css: 'letter-spacing:-.08em;line-height:.74;padding:.03em 0 .04em' })}${s.unit ? `<div class="h" style="font-size:${c.im ? 150 : 170}px;line-height:.9;margin-top:18px">${c.esc(s.unit)}</div>` : ''}</div>
+          <div style="width:${c.im ? 560 : 776}px"><div class="rule" style="width:136px;margin-bottom:22px"></div>${c.T('b', s.body, { min: 34, max: 40, lines: 8, css: 'font-weight:600' })}${s.source ? `<div class="b" style="font-size:30px;margin-top:14px">${c.rich(s.source)}</div>` : ''}</div></div>
+        ${c.im ? `<canvas data-im="${c.im.cut ? 'cut' : 'box'}" style="left:650px;top:${c.H * (c.V ? .30 : .28)}px" width="480" height="${c.H * (c.V ? .5 : .62)}"></canvas>` : ''}`,
+    steps: (s, c) => { const n = s.items.length, y0 = c.H * (c.V ? .44 : .43), h = (c.H - c.mb - y0) / n, ind = n > 3 ? 80 : 160; return `${c.im ? `<canvas data-im="cut" style="left:${c.V ? 560 : 590}px;top:${c.V ? 230 : 20}px" width="430" height="${y0 - (c.V ? 250 : 40)}"></canvas>` : ''}
         <div class="a" style="left:72px;width:${c.im ? 560 : 936}px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 72, max: c.im ? 142 : 188, lines: 4, h: y0 - c.mt - 100, glue: !c.im })}</div>
         ${s.items.map((t, i) => `<div class="stp" style="left:${72 + i * ind}px;right:72px;top:${y0 + i * h + 26}px"><b style="font-size:${Math.min(230, h * .98)}px;color:${i === n - 1 ? 'var(--red)' : 'inherit'}">${i + 1}</b><div style="flex:1">${c.T('b t', t, { min: 34, max: 48, lines: 4, h: h - 40, css: 'font-weight:600;line-height:1.08;letter-spacing:-.03em' })}</div></div>`).join('')}`; },
-    image: (s, c) => { const L = c.occ % 2; return `<canvas data-im="photo" style="left:${L ? -200 : 232}px;top:${c.V ? 260 : 0}px" width="${L ? 1120 : 1048}" height="${c.H * (c.V ? .46 : .60)}"></canvas>${s.n ? `<div class="big" data-deco style="left:${L ? 900 : 44}px;top:${c.V ? 290 : 118}px;font-size:300px">${s.n}</div>` : ''}
+    image: (s, c) => { const L = c.occ % 2; return `<canvas data-im="photo" style="left:${L ? -56 : 232}px;top:${c.V ? 260 : 0}px" width="${L ? 904 : 904}" height="${c.H * (c.V ? .46 : .60)}"></canvas>${s.n ? `<div class="big" data-deco style="left:${L ? 900 : 44}px;top:${c.V ? 290 : 118}px;font-size:300px">${s.n}</div>` : ''}
         <div class="a" style="left:72px;right:72px;bottom:${c.mb}px"><div data-box style="max-height:${c.H * .32}px">${c.T('h t', s.title, { min: 72, max: 132, lines: 2 })}<div class="row" style="margin-top:30px;gap:24px"><div style="width:296px">${s.caption ? c.T('b t', s.caption, { min: 30, max: 34, lines: 4, css: 'font-weight:600;color:#c41a0c' }) : ''}</div><div style="flex:1">${c.T('b', s.body, { min: 34, max: 40, lines: 5 })}</div></div></div></div>`; },
     quote: (s, c) => `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.quote, { min: 80, max: 214, lines: 8, h: c.ch * .76 })}</div>${s.by ? `<div class="a row" style="left:72px;right:72px;bottom:${c.mb}px;align-items:center;gap:24px"><i style="width:136px;height:20px;background:var(--red);flex:none"></i>${c.T('b', s.by, { min: 34, max: 42, lines: 2, css: 'font-weight:600;flex:1' })}</div>` : ''}`,
     list: (s, c) => { const n = s.items.length, y0 = c.H * (c.V ? .36 : .345); return `<div class="a" style="left:72px;right:72px;top:${c.mt + 40}px">${c.T('h t', s.title, { min: 80, max: 190, lines: 2, h: y0 - c.mt - 80 })}</div><ol class="tbl a" style="left:72px;right:0;top:${y0}px;bottom:${c.V ? c.mb : 0}px;display:grid;grid-template-rows:repeat(${n},1fr)">${s.items.map((t, i) => `<li style="font-size:48px"><b>${i + 1}</b><div style="padding-right:72px">${c.T('t', t, { min: 34, max: 50, lines: 2 })}</div></li>`).join('')}</ol>`; },
@@ -63,7 +64,7 @@ DECK.run({
     return { back: `<svg class="geo" width="${m.N * m.W}" height="${m.H}">${d.join('')}</svg>` }; },
   async draw(all, m) {
     for (const cv of DECK.$$('canvas[data-im]')) { const c = all[+cv.closest('.sl').dataset.i], cut = cv.dataset.im === 'cut', x = cv.getContext('2d'); x.drawImage(DECK.process(c.im.el, cv.width, cv.height, { fit: cut ? 'contain' : 'cover', px: cut ? .5 : .55, py: cut ? .3 : .28 }, (l, a, i, j) => { const g = (DECK.noise(i / 1.6, j / 1.6, 3) - .5) * 26, v = DECK.curve(l, cut ? 6.5 : 7, cut ? .36 : .40) * 250 + g; return [v, v, v - 2]; }), 0, 0);
-      if (!cut && !c.cover && c.s.type === 'image') { x.globalCompositeOperation = 'multiply'; x.fillStyle = RED; x.beginPath(); x.arc(cv.width * (c.occ % 2 ? .24 : .64), cv.height * .60, cv.height * .34, 0, 7); x.fill(); } if (cv.dataset.im === 'full') { x.globalCompositeOperation = 'multiply'; x.fillStyle = RED; x.beginPath(); x.arc(cv.width * .74, cv.height * (c.V ? .68 : .5), 400, 0, 7); x.fill(); } }
+      if (cv.dataset.im === 'photo') { x.globalCompositeOperation = 'multiply'; x.fillStyle = RED; x.beginPath(); x.arc(cv.width * (c.occ % 2 ? .24 : .64), cv.height * .60, cv.height * .34, 0, 7); x.fill(); } if (cv.dataset.im === 'full') { x.globalCompositeOperation = 'multiply'; x.fillStyle = RED; x.beginPath(); x.arc(cv.width * .74, cv.height * (c.V ? .68 : .5), 400, 0, 7); x.fill(); } }
     for (const el of DECK.$$('.strike')) { const h = el.parentElement.querySelector('.h'), L = DECK.lines(h)[0], fs = parseFloat(h.style.fontSize); el.style.width = L.r - L.l + 28 + 'px'; el.style.top = fs * .49 + 'px'; el.style.height = Math.round(fs * .13) + 'px'; }
   },
 });

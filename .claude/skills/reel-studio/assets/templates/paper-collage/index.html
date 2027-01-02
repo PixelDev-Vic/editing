@@ -1,0 +1,187 @@
+<!doctype html><html lang="fil"><head><meta charset="utf-8"><title>Paper collage</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:#b98d5f;color:#191512}
+.lay{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.pc{position:absolute;width:0;height:0;--lift:1}
+.sh{opacity:calc(.5 - var(--lift)*.035);transform:translate(calc(var(--lift)*7px),calc(var(--lift)*10px))}
+.bd{position:absolute;width:0;height:0;transform:scale(calc(1 + (var(--lift) - 1)*.028))}
+.tx{position:absolute;white-space:nowrap;line-height:1;transform:translate(-50%,-50%)}
+.head{font-family:Gloock;letter-spacing:-.022em}.sign{font-family:"Bowlby One"}.hand{font-family:"Permanent Marker";color:#b8240f}
+.ink{position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px}.ink path{fill:none;stroke:#d4331b;stroke-linecap:round;stroke-linejoin:round}
+.off>*{visibility:hidden!important}
+.mul{mix-blend-mode:multiply}
+#veh,#veh>div{position:absolute;left:0;top:0;width:0;height:0}#seats{overflow:hidden}
+</style></head><body>
+<!-- loads the faces before the paper is measured --><div style="position:absolute;visibility:hidden"><i style="font:400 20px Gloock">a</i><i style="font:400 20px 'Bowlby One'">a</i><i style="font:400 20px 'Permanent Marker'">a</i></div>
+<div id="root" data-composition-id="paper-collage" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="30" data-bpm="85.714">
+  <div class="lay" id="world"><div class="lay" id="desk"></div><div class="lay" id="veh"></div><div class="lay" id="top"></div></div>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script><script src="assets/art.js"></script><script src="assets/paper.js"></script>
+<script>
+/* ---------------- EDIT HERE. "|" breaks a line onto its own strip of paper; every strip shrinks to fit ---------------- */
+const CONTENT = {
+  question: 'Bakit|ang haba|ng jeepney?',      // the hook, readable on frame 0 and again at the loop
+  underline: 'haba',                           // word in the question that gets the marker
+  stamp: 'Maynila, 1940s',
+  before: 'Mga jeep na|naiwan ng giyera',      // what it used to be
+  highlight: 'giyera',                         // word in it that gets the yellow marker
+  beforeNote: 'apat lang ang kasya',           // handwritten, with an arrow to the seats
+  turn: 'Ang ginawa|ng Pinoy?',                // asked while the scissors work
+  panel: 'DINUGTUNGAN!',                       // the answer, lettered on the part that grows
+  notes: ['may bubong na', 'harapan ang upuan'], // two labels on the finished thing: [top, bottom]
+  answer: 'Para may kasya|pang isa.',          // payoff
+  paperFps: 12,                                // paper moves on twos, the camera never does
+  color: { desk: '#b98d5f', hook: '#f4b62c', map: '#efe4ca', water: '#a5c6cb', mat: '#1f6a5b', paper: '#f5efe0', ink: '#191512', marker: '#d4331b', body: '#d4331b', stripe: '#f4b62c', roof: '#2b62b8' },
+  riders: [['short', '#2f8a72'], ['long', '#f4b62c'], ['cap', '#f5efe0'], ['grey', '#d86f93'], ['curly', '#2b62b8'], ['bun', '#f5efe0']], last: ['short', '#f4b62c'], // [hair, shirt]
+  // your own pictures: transparent PNGs, same size as the drawings (front 620x640, rear 460x640, ground at y=600). null = the drawing
+  front: null, rear: null,
+};
+/* ---------------------------------------------------------------------------------------------------------------------- */
+const { f } = RS, C = CONTENT.color, DUR = 420, GROW = 880;
+RS.ready(async tl => {
+  // everything made of paper goes on this timeline and is shown on twos. It starts LEAD early, so a move can already be under way on frame 0
+  const LEAD = f(12), ptl = gsap.timeline({ paused: true }), paper = { to: (a, v, p) => (ptl.to(a, v, p + LEAD), paper), fromTo: (a, v, w, p) => (ptl.fromTo(a, v, w, p + LEAD), paper), set: (a, v, p) => (ptl.set(a, v, p + LEAD), paper) };
+  const P = Paper, $ = s => document.querySelector(s), desk = $('#desk'), top = $('#top'), veh = $('#veh');
+  const lines = s => s.split('|').map(x => x.trim()).filter(Boolean);
+  /* rail: a path that carries its speed through every key. keys [frame, value, speed per frame?] */
+  const rail = keys => { const m = keys.map((k, i) => { if (k[2] != null) return k[2]; const p = keys[i - 1], n = keys[i + 1]; if (!p || !n) return 0; const a = (k[1] - p[1]) / (k[0] - p[0]), b = (n[1] - k[1]) / (n[0] - k[0]); return a * b <= 0 ? 0 : Math.sign(a) * Math.min(Math.abs(n[1] - p[1]) / (n[0] - p[0]), 3 * Math.abs(a), 3 * Math.abs(b)); });
+    return x => { let i = 0; while (i < keys.length - 2 && x > keys[i + 1][0]) i++; const [x0, y0] = keys[i], [x1, y1] = keys[i + 1], h = x1 - x0, t = Math.max(0, Math.min(1, (x - x0) / h)), q = t * t, c = q * t; return (2 * c - 3 * q + 1) * y0 + (c - 2 * q + t) * h * m[i] + (3 * q - 2 * c) * y1 + (c - q) * h * m[i + 1]; }; };
+
+  /* ---------- where things live on the desk. A2 is a copy of A: the loop ends where it began ---------- */
+  const A = [0, 0], B = [2600, 330], M = [4900, 800], A2 = [7900, 470];
+
+  /* ---------- the desk: big sheets ---------- */
+  const big = (w, h, x, y, rot, o) => P.piece(desk, P.sheet(w, h, o), { x, y, rot, shadow: 22 });
+  const stripes = (x, w, h) => { x.globalAlpha = .07; x.fillStyle = '#7a3d00'; for (let i = -h; i < w; i += 58) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + h, 0); x.lineTo(i + h + 20, 0); x.lineTo(i + 20, h); x.fill(); } x.globalAlpha = 1; };
+  const scrap = (x, y, w, h, color, rot, seed, layer = desk) => P.piece(layer, P.sheet(w, h, { color, seed, amp: 1.2, core: 13 }), { x, y, rot, shadow: 12 });
+  scrap(1180, -1080, 900, 620, '#7fa7ad', 12, 5); scrap(1240, 1180, 760, 900, '#8d3b2b', -9, 6); scrap(3600, -560, 1000, 700, C.hook, 7, 7); scrap(3560, 1830, 1100, 700, '#e9dcc0', -6, 8); scrap(6500, -760, 900, 900, '#e9dcc0', 9, 9); scrap(6480, 1900, 1200, 800, '#7fa7ad', -7, 10);
+  for (const [cx, cy] of [A, A2]) big(1560, 2760, cx, cy, -1.6, { color: C.hook, seed: 21, amp: 1.5, core: 15, draw: stripes });
+  big(1620, 2380, B[0], B[1], 1.4, { color: C.map, seed: 33, amp: 1.5, core: 15, draw: drawMap });
+  big(2240, 2960, M[0] + 60, M[1], -.7, { color: C.mat, torn: '', core: 0, seed: 2, tooth: .5, draw: drawMat });
+
+  P.piece(desk, P.sheet(1500, 128, { color: '#e3b765', torn: '', core: 0, seed: 17, tooth: .7, draw: (x, w, h) => { x.fillStyle = '#3a2a17'; for (let i = 0; i * 15 < w - 30; i++) x.fillRect(16 + i * 15, 0, 3, i % 10 ? (i % 5 ? 20 : 32) : 48); x.globalAlpha = .25; x.fillRect(0, h - 12, w, 12); x.globalAlpha = 1; x.beginPath(); x.fillStyle = C.mat; x.arc(w - 46, h * .6, 17, 0, 7); x.fill(); } }), { x: 4980, y: 1700, rot: -3.5, shadow: 10 });
+  P.piece(desk, await P.cutout(ART.marker, { edge: 0, scale: 1.25 }), { x: B[0] + 60, y: B[1] + 800, rot: -14, shadow: 10 });
+
+  /* ---------- strips of paper with words on them (real DOM text, so it stays editable and sharp) ---------- */
+  const textW = (t, cls, size) => { const s = P.el('tx ' + cls, document.body, `font-size:${size}px;visibility:hidden;left:0;top:0`); s.textContent = t; const w = s.offsetWidth; s.remove(); return w; };
+  const strip = (layer, text, { x, y, rot = 0, size = 200, max = 900, cls = 'head', color = C.paper, ink = C.ink, seed = 1, padX = .2, high = 1.22, left = true, id, edges = 'trbl' }) => { const w0 = textW(text, cls, size), s = Math.min(size, size * (max - 2 * padX * size) / w0), w = textW(text, cls, s) + 2 * padX * s, h = s * high; const p = P.piece(layer, P.sheet(w, h, { color, seed, amp: .8, core: 9, torn: edges }), { x: left ? x + w / 2 : x, y, rot, shadow: 8, id }); const t = P.el('tx ' + cls, p.bd, `font-size:${s}px;color:${ink};top:${s * (cls === 'sign' ? -.02 : .02)}px`); t.textContent = text; p.tx = t; p.size = s; p.W = w; p.H = h; return p; };
+  const hand = (layer, text, { x, y, rot = -4, size = 84, max = 700, id, plate = true }) => { const s = Math.min(size, size * max / textW(text, 'hand', size)), w = textW(text, 'hand', s); const p = plate ? P.piece(layer, P.sheet(w + s * .7, s * 1.75, { color: C.paper, seed: text.length + 3, amp: .7, core: 8 }), { x, y, rot, shadow: 8, id }) : P.el('pc', layer, `left:${x}px;top:${y}px`); if (!plate) { p.bd = P.el('bd', p); gsap.set(p, { rotation: rot }); } const t = P.el('tx hand', p.bd, `font-size:${s}px;padding:.1em .12em`); t.textContent = text; p.tx = t; p.W = w; return p; };
+  /* marker strokes */
+  const stroke = (layer, d, w = 15, cls = 'mul') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'ink ' + cls); s.innerHTML = [].concat(d).map(q => `<path d="${q}" stroke-width="${w}"/>`).join(''); s.querySelectorAll('path').forEach(q => { q.style.stroke = C.marker; }); layer.append(s); return [...s.children]; };
+
+  /* yellow highlighter under a word of a strip: drawn on, never faded in */
+  const glow = (p, text, word, at) => { const k = word ? text.toLowerCase().indexOf(word.toLowerCase()) : -1; if (k < 0) return; const s = p.size, x0 = -p.W / 2 + s * .2 + textW(text.slice(0, k), 'head', s), w = textW(text.slice(k, k + word.length), 'head', s); const u = stroke(p.bd, [`M${x0 - 2} ${s * -.1} L${x0 + w + 8} ${s * -.16}`, `M${x0 + w + 2} ${s * .2} L${x0 - 6} ${s * .27}`], s * .44, 'mul'); u.forEach(z => { z.style.stroke = '#ffd91f'; z.style.strokeLinecap = 'butt'; }); p.bd.insertBefore(u[0].parentNode, p.tx); RS.draw(paper, u[0], { at: f(at), dur: f(9), ease: 'power2.inOut' }); RS.draw(paper, u[1], { at: f(at + 7), dur: f(8), ease: 'power2.out' }); };
+
+  /* ---------- the vehicle: one object that lives through the whole film ---------- */
+  const rearA = await P.cutout(CONTENT.rear || ART.rear), frontA = await P.cutout(CONTENT.front || ART.front), wheelA = await P.cutout(ART.wheel, { edge: 0 });
+  const grp = (id, x = 0) => P.el('', veh, `left:${x}px`).appendChild(P.el('lay')).parentNode && Object.assign(veh.lastChild, { id });
+  const wall = grp('wall'), seats = grp('seats'), panel = grp('panel'), roof = grp('roof'), rear = grp('rear'), front = grp('front');
+  const at = (g, art, x0, y0, o = {}) => P.piece(g, art, { x: x0 + art.w / 2 - (art.pad ?? 34), y: y0 + art.h / 2 - (art.pad ?? 34) - 600, ...o });
+  const rBody = at(rear, rearA, -10, 0, { shadow: 10 }), fBody = at(front, frontA, 392, 0, { shadow: 10 });
+  const wr = P.piece(rear, wheelA, { x: 204, y: -112, shadow: 7 }), wf = P.piece(front, wheelA, { x: 800, y: -112, shadow: 7 });
+  const full = 1000 + GROW;
+  const wallP = at(wall, P.sheet(full - 360, 190, { color: '#5d5147', torn: '', core: 0, seed: 4 }), 66, 150, { shadow: 0 });
+  /* seats: a window that hides riders below the sill */
+  seats.style.cssText += `;left:40px;top:-1100px;width:${full - 300}px;height:${1100 - 104}px`; const riders = []; const rider = async ([k, c], x, i, big = 1) => { const a = await P.cutout(ART.person(k, c, '#0003'), { edge: 4, cell: 7, seed: i + 5, scale: big, rim: '#cfc5b0' }); const p = P.piece(seats, a, { x: x - 40, y: 1100 - 300, shadow: 5 }); riders.push(p); return p; };
+  const n = CONTENT.riders.length, room = GROW - 30; for (let i = 0; i < n; i++) await rider(CONTENT.riders[i], 486 + room * (i + .4) / n, i, Math.min(1, room / n / 146)); const lastOne = await rider(CONTENT.last, 268, 11);
+  const drv = at(front, await P.cutout(ART.driver, { edge: 6, cell: 7 }), 448, 138, { shadow: 5, id: 'driver' }); front.prepend(drv);
+  /* the added part: coloured paper, lettered like a jeepney side */
+  const PW = GROW + 60, PH = 190; panel.style.cssText += `;left:396px;top:-900px;height:900px;overflow:hidden`; const pa = P.sheet(PW, PH, { color: C.body, torn: '', core: 0, seed: 12, res: 1.25, draw: drawPanel }); const pan = P.piece(panel, pa, { x: PW / 2, y: 900 - 600 + 314 + PH / 2, shadow: 0 }); const psz = Math.min(150, 150 * (GROW - 70) / textW(CONTENT.panel, 'sign', 150)); const pt = P.el('tx sign', pan.bd, `font-size:${psz}px;color:#fbf6e8;top:-4px;left:${(422 - 396) / 2 - 16}px;text-shadow:${psz * .04}px ${psz * .05}px 0 #5d1008`); pt.id = 'panelText'; pt.textContent = CONTENT.panel;
+  const roofP = at(roof, P.sheet(full - 300, 52, { color: C.roof, torn: '', core: 0, seed: 14, draw: drawRoof }), 24, 104, { shadow: 9, id: 'roofPaper' });
+  const pan0 = P.piece(panel, P.sheet(PW, PH, { color: C.body, torn: '', core: 0, seed: 13, draw: drawSunny }), { x: PW / 2, y: 900 - 600 + 314 + PH / 2, shadow: 0 });
+  const posts = []; for (let i = 0; i <= 3; i++) posts.push(at(roof, P.sheet(16, 176, { color: C.stripe, torn: '', core: 0, seed: 15 + i }), 404 + i * (GROW / 3) - (i === 3 ? 8 : 0), 146, { shadow: 4 })); roof.prepend(...posts); roof.append(roofP);
+
+  /* ---------- rails: camera and transport. Full frame rate, never at rest ---------- */
+  const camX = rail([[0, A[0] - 96, 12], [18, A[0] + 6, 1.6], [62, A[0] + 104, 6], [102, B[0] + 6, 9], [116, B[0] + 46, 1.1], [156, B[0] + 104, 5], [184, 4690, 9], [204, 4748, 2], [224, 5330, 24], [258, 5150, -1], [318, 5100, -1.4], [350, 4690, -1.6], [378, 4664, 3], [DUR, A2[0] - 96, 12]]);
+  const camY = rail([[0, 26, -2.2], [20, 0, -.3], [64, -14, 2], [98, B[1] + 20, 3], [156, B[1] + 46, 3], [190, 852, 2], [226, 838, 0], [258, 700, -1.2], [318, 672, -.6], [352, 560, -.5], [380, 548, 0], [DUR, A2[1] + 26, -2.2]]);
+  const camZ = rail([[0, .842, .0006], [60, .872, .0004], [84, .80], [106, .862, .001], [156, .90, .001], [184, 1.02, .005], [204, 1.13, .003], [224, 1.16, -.002], [262, .545, -.0012], [318, .525, .0002], [352, .842, .0016], [380, .866, 0], [402, .80], [DUR, .842, .0006]]);
+  const camR = rail([[0, -1.3], [60, -.7], [104, 1.1], [156, .6], [188, -1.1], [222, -1.5], [262, -9.5, -.06], [318, -10.6, -.02], [354, -1.4], [384, -.8], [404, .6], [DUR, -1.3]]);
+  const X0 = -744; /* front of the vehicle: x with the short body at 0..1000 */
+  const frontX = rail([[0, X0, 9], [60, X0 + 560, 12], [102, B[0] - 486, 7], [116, B[0] - 452, .9], [156, B[0] - 404, 6], [184, 4196, 7], [203, 4236, .5], [209, 4206, 0], [240, 5096, 5], [262, 5120, .3], [368, 5136, -.5], [376, 5122, 0], [DUR, A2[0] + X0, 9]]);
+  const grow = rail([[0, GROW, 0], [68, GROW, 0], [94, GROW * .42, -18], [118, 0, 0], [202, 0, 0], [208, 18, 5], [240, GROW, 0], [DUR, GROW, 0]]);
+  const ground = rail([[0, 470, 0], [60, 474, 1], [102, B[1] + 300, 1], [156, B[1] + 306, 2], [186, 1040, 1], [376, 1040, 0], [DUR, A2[1] + 470, 0]]);
+  const wheelTurn = x => x / 112 * 180 / Math.PI;
+
+  /* ---------- A: the question. Built twice: at the start and where the loop closes ---------- */
+  const q = lines(CONTENT.question), rows = [[-716, -1.2, 180], [-476, 1.5, 256], [-190, -.5, 200]];
+  const ask = ([cx, cy], t0) => q.map((t, i) => { const [y, rot, size] = rows[i] || [-276 + (i - 2) * 210, -1, 190]; const p = strip(top, t, { x: cx - 532 + i * 22, y: cy + y, rot, size, max: 930 - i * 20, seed: 50 + i, color: i === 1 ? C.ink : C.paper, ink: i === 1 ? C.hook : C.ink });
+    if (t0) p.tx.dataset.deco = ''; if (i === q.length - 1) slap(p, t0 - 5, { from: 1.22, dr: 7, dy: 60, dur: 13 }); const k = CONTENT.underline && t.toLowerCase().indexOf(CONTENT.underline.toLowerCase()); if (k >= 0 && CONTENT.underline) { const pre = textW(t.slice(0, k), 'head', p.size), ww = textW(t.slice(k, k + CONTENT.underline.length), 'head', p.size), x0 = -p.W / 2 + p.size * .2 + pre, y0 = p.size * .53; const u = stroke(p.bd, [`M${x0 - 14} ${y0 + 6} C${x0 + ww * .3} ${y0 - 12} ${x0 + ww * .7} ${y0 - 4} ${x0 + ww + 22} ${y0 - 14}`, `M${x0 + ww + 16} ${y0 + 3} C${x0 + ww * .7} ${y0 + 4} ${x0 + ww * .35} ${y0 + 9} ${x0 + 8} ${y0 + 17}`], 15, ''); u.forEach(z => { z.setAttribute('pathLength', 1000); z.style.strokeDasharray = '1000 1200'; }); if (t0 === 0) { paper.fromTo(u[0], { strokeDashoffset: 1020 }, { strokeDashoffset: 0, duration: f(11), ease: 'power2.inOut' }, f(9)).fromTo(u[1], { strokeDashoffset: 1020 }, { strokeDashoffset: 0, duration: f(9), ease: 'power2.out' }, f(17)); } else gsap.set(u, { strokeDashoffset: 1020 }); } return p; });
+  function slap(p, at, { from = 1.3, dr = -7, dur = 10, dx = 0, dy = 0, ease = 'power3.out' } = {}) { paper.fromTo(p, { scale: from }, { scale: 1, duration: f(dur), ease, immediateRender: false }, f(at)).fromTo(p, { rotation: p.rot + dr }, { rotation: p.rot, duration: f(dur + 5), ease: 'back.out(2.2)', immediateRender: false }, f(at)).fromTo(p, { '--lift': 7 }, { '--lift': 1, duration: f(dur - 2), ease: 'power2.in', immediateRender: false }, f(at)); if (dx || dy) paper.fromTo(p, { x: dx, y: dy }, { x: 0, y: 0, duration: f(dur + 2), ease: 'rs.enter', immediateRender: false }, f(at)); paper.set(p, { autoAlpha: 0 }, -LEAD).set(p, { autoAlpha: 1 }, f(at)); }
+  ask(A, 0); const askEnd = ask(A2, DUR);
+
+  /* ---------- paper choreography, in frames ---------- */
+  // f0-84 the ride-by: riders nod, it never ends. Then the years come off: riders drop, roof blows away, body telescopes shut
+  riders.forEach((p, i) => { paper.to(p, { y: 190, duration: f(8), ease: 'power2.in' }, f(63 + (i * 5) % 9)).set(p, { autoAlpha: 0 }, f(82)).set(p, { autoAlpha: 1 }, f(250)); });
+  paper.to(drv, { y: -420, x: -1000, rotation: -60, duration: f(15), ease: 'power2.in' }, f(73)).set(drv, { autoAlpha: 0 }, f(88));
+  paper.to(roofP, { x: -2300, duration: f(22), ease: 'power2.in' }, f(74)).to(wallP, { y: 166, duration: f(9), ease: 'power2.in' }, f(71)).set(wall, { autoAlpha: 0 }, f(81)).to(roofP, { y: -260, rotation: -16, '--lift': 7, duration: f(20), ease: 'power2.out' }, f(74)).to(posts, { y: 190, duration: f(6), ease: 'power2.in', stagger: f(1.4) }, f(70)).set(posts, { autoAlpha: 0 }, f(82)).set(posts, { autoAlpha: 1 }, f(230)).set(roof, { autoAlpha: 0 }, f(97));
+
+  paper.set(pan0, { autoAlpha: 0 }, f(122)).set(pan0, { autoAlpha: 1, x: PW }, f(372)).to(pan0, { x: 0, duration: f(22), ease: 'power2.inOut' }, f(374));   // fresh paint slides over the word before the loop
+
+  const span = stroke(top, [`M-640 566 C-200 548 400 580 980 560`, `M-470 500 L-566 566 L-462 630`], 17, ''); RS.draw(paper, span[1], { at: f(16), dur: f(7), ease: 'power2.out' }); RS.draw(paper, span[0], { at: f(21), dur: f(26), ease: 'rs.enterSoft' });   // a measuring line with no end in sight
+
+  // B
+  const road = stroke(desk, [`M${B[0] - 1500} ${B[1] + 250} C${B[0] - 900} ${B[1] + 330} ${B[0] - 500} ${B[1] + 322} ${B[0]} ${B[1] + 322} S${B[0] + 900} ${B[1] + 330} ${B[0] + 1100} ${B[1] + 560}`], 17); RS.draw(paper, road, { at: f(66), dur: f(40), ease: 'rs.enterSoft', to: 1 });
+  const st = strip(top, CONTENT.stamp, { x: B[0] - 470, y: B[1] - 730, rot: -1.5, size: 78, max: 720, padX: .36, high: 1.72, cls: 'sign', color: C.marker, ink: '#fbf6e8', seed: 61 }); slap(st, 96, { from: 1.5, dr: 10, dur: 7, ease: 'power4.out' });
+  const bf = lines(CONTENT.before).map((t, i) => { const p = strip(top, t, { x: B[0] - 478 + i * 26, y: B[1] - 558 + i * 174, rot: i ? .7 : -1.3, size: 148, max: 915 - i * 30, seed: 63 + i }); slap(p, 101 + i * 7, { dx: 170 - i * 60, dr: i ? 7 : -5, dur: 11 + i * 3 }); glow(p, t, CONTENT.highlight, 113); return p; });
+  const nt = hand(top, CONTENT.beforeNote, { x: B[0] + 30, y: B[1] + 470, rot: -3, size: 92, max: 800 }); slap(nt, 121, { from: 1.15, dy: 130, dr: 5, dur: 10 }); 
+  const arr = stroke(top, [`M${B[0] - 120} ${B[1] + 392} C${B[0] - 230} ${B[1] + 200} ${B[0] - 200} ${B[1] + 60} ${B[0] - 70} ${B[1] - 62}`, `M${B[0] - 140} ${B[1] - 44} L${B[0] - 62} ${B[1] - 70} L${B[0] - 74} ${B[1] + 14}`], 15, ''); RS.draw(paper, arr[0], { at: f(127), dur: f(11), ease: 'power2.inOut' }); RS.draw(paper, arr[1], { at: f(136), dur: f(6), ease: 'power2.out' });
+
+  // C: dashes, two snips, and it opens
+  lines(CONTENT.turn).forEach((t, i) => slap(strip(top, t, { x: 4352 + i * 26, y: 342 + i * 166, rot: i ? 1.6 : -.4, size: 136, max: 790 - i * 26, seed: 71 + i, color: i ? C.hook : C.paper }), 177 + i * 6, { dx: 190 - i * 70, dr: i ? 6 : -6, dur: 11 + i * 3 }));
+  [...top.children].slice(-lines(CONTENT.turn).length).forEach((p, i) => paper.to(p, { x: -900, y: -120 + i * 60, rotation: -18 + i * 9, '--lift': 7, duration: f(13), ease: 'power2.in' }, f(213 + i * 2)).set(p, { autoAlpha: 0 }, f(229)));
+  const cutX = 4236 + 422, dash = stroke(top, [0, 1, 2, 3, 4, 5, 6, 7].map(i => `M${cutX + (i % 2 ? 3 : -3)} ${1092 - i * 68} l${i % 3 - 1} -40`), 14, ''); RS.draw(paper, dash, { at: f(178), dur: f(3), stagger: f(1.3), ease: 'none' }); paper.to(dash, { autoAlpha: 0, duration: f(3) }, f(207));
+  const sc = P.el('pc', top, `left:${cutX}px;top:0px`); const bl = await P.cutout(ART.blade, { edge: 6, width: 250 }); const b1 = P.piece(sc, bl, { shadow: 12, oy: -8 }), b2 = P.piece(sc, bl, { shadow: 0, oy: -8 }); gsap.set(b2.bd, { scaleX: -1 });
+  paper.set(sc, { autoAlpha: 0 }, -LEAD).set(sc, { autoAlpha: 1 }, f(182)).fromTo(sc, { y: 2050, x: 300, rotation: 138 }, { y: 1330, x: 0, rotation: 180, duration: f(10), ease: 'power3.out', immediateRender: false }, f(182)).to(sc, { y: 1215, duration: f(5), ease: 'power2.in' }, f(192)).to(sc, { y: 985, duration: f(6), ease: 'power2.in' }, f(198)).to(sc, { y: 1400, duration: f(15), ease: 'power2.inOut' }, f(205)).to(sc, { x: -150, rotation: 74, duration: f(20), ease: 'power2.inOut' }, f(206));   // from below, so it never covers the words; then it is put down on the mat
+  [[184, 20], [191, 3], [195, 21], [200, 1], [207, 12]].forEach(([t, a]) => paper.to(b1, { rotation: a, duration: f(4), ease: 'power2.inOut' }, f(t)).to(b2, { rotation: -a, duration: f(4), ease: 'power2.inOut' }, f(t)));
+  paper.to(fBody, { rotation: 1.6, duration: f(4), ease: 'power2.out' }, f(203)).to(fBody, { rotation: -2.4, duration: f(8), ease: 'power2.inOut' }, f(209)).to(fBody, { rotation: 0, duration: f(14), ease: 'back.out(3)' }, f(232)).to(rBody, { rotation: -2, duration: f(4), ease: 'power2.out' }, f(203)).to(rBody, { rotation: 0, duration: f(16), ease: 'back.out(3)' }, f(211));
+
+  // D: dressed up. Roof, posts, riders one by one, two notes
+  paper.set([roof, wall], { autoAlpha: 1 }, f(238)).set(roofP, { x: 0, rotation: 0 }, f(238)).set(posts, { x: 0, rotation: 0, y: 200 }, f(238)).to(wallP, { y: 0, duration: f(10), ease: 'power2.out' }, f(241)).fromTo(roofP, { y: -700, rotation: 9, '--lift': 9 }, { y: 0, rotation: 0, '--lift': 1, duration: f(12), ease: 'power3.in', immediateRender: false }, f(238)).to(posts, { y: 0, duration: f(7), ease: 'power2.out', stagger: f(1.5) }, f(243));
+  paper.to([pan, rBody, fBody], { y: 12, duration: f(2.5), ease: 'power2.out' }, f(250)).to([pan, rBody, fBody], { y: 0, duration: f(8), ease: 'back.out(3)' }, f(253));
+  paper.set(drv, { autoAlpha: 1, x: 0 }, f(252)).fromTo(drv, { y: 260, rotation: 8 }, { y: 0, rotation: 0, duration: f(10), ease: 'back.out(1.6)', immediateRender: false }, f(252));
+  [0, 4, 7, 12, 15, 21].forEach((d, i) => { const p = riders[i % n]; if (i < n) paper.fromTo(p, { y: 190, rotation: i % 2 ? 9 : -9 }, { y: 0, rotation: 0, duration: f(9 + i % 3), ease: 'back.out(1.8)', immediateRender: false }, f(257 + d)); });
+  const n1 = hand(top, CONTENT.notes[0], { x: 5060, y: -70, rot: 8.6, size: 176, max: 1180 }); slap(n1, 262, { from: 1.25, dx: 240, dr: 8, dur: 11 });
+  const a1 = stroke(top, [`M4990 92 C4850 220 4860 390 4976 520`, `M4876 486 L4982 528 L5002 420`], 24, ''); RS.draw(paper, a1[0], { at: f(270), dur: f(9), ease: 'power2.inOut' }); RS.draw(paper, a1[1], { at: f(277), dur: f(5), ease: 'power2.out' });
+  const n2 = hand(top, CONTENT.notes[1], { x: 4890, y: 1450, rot: 11.4, size: 170, max: 1190 }); slap(n2, 283, { from: 1.25, dx: 260, dr: -7, dur: 13 });
+  const a2 = stroke(top, [`M5330 1370 C5600 1300 5660 980 5520 760`, `M5478 862 L5514 748 L5622 796`], 24, ''); RS.draw(paper, a2[0], { at: f(292), dur: f(11), ease: 'power2.inOut' }); RS.draw(paper, a2[1], { at: f(301), dur: f(5), ease: 'power2.out' });
+
+  paper.to(n1, { x: 900, y: -260, rotation: 24, '--lift': 7, duration: f(10), ease: 'power2.in' }, f(317)).to(n2, { x: 700, y: 420, rotation: 30, '--lift': 7, duration: f(11), ease: 'power2.in' }, f(325)).to([...a1, ...a2], { autoAlpha: 0, duration: f(3) }, f(318)).set([n1, n2], { autoAlpha: 0 }, f(337));
+  // E: one more fits. The last rider pushes in, the row shuffles along like a wave, and it drives back to the question
+  const an = lines(CONTENT.answer).map((t, i) => { const p = strip(top, t, { x: 4160 + i * 30, y: 560 - 660 + i * 190, rot: i ? 1.9 : 0, size: 172, max: 925 - i * 40, seed: 80 + i, color: i ? C.hook : C.paper }); slap(p, 332 + i * 8, { dx: -210 + i * 60, dr: i ? 6 : -6, dur: 12 + i * 2 }); return p; });
+  paper.fromTo(lastOne, { x: -330, y: -40, rotation: -16 }, { x: -60, y: 0, rotation: 7, duration: f(11), ease: 'power2.out', immediateRender: false }, f(345)).to(lastOne, { x: 0, rotation: 0, duration: f(10), ease: 'back.out(2)' }, f(357));
+  riders.slice(0, n).forEach((p, i) => { paper.to(p, { x: 34 - i * 4, rotation: 7 - i * .6, duration: f(5), ease: 'power2.out' }, f(354 + i * 1.7)).to(p, { x: 16 - i * 2, rotation: 0, duration: f(11), ease: 'back.out(2.4)' }, f(359 + i * 1.7)).to(p, { x: 0, duration: f(20), ease: 'power1.inOut' }, f(378 + i)); });
+  paper.to([rBody, pan], { y: 14, duration: f(4), ease: 'power2.out' }, f(355)).to([rBody, pan], { y: 0, duration: f(12), ease: 'back.out(4)' }, f(359));
+
+  /* ---------- each frame: rails at full rate, paper at paperFps ---------- */
+  const world = $('#world'), bobs = [rBody, fBody, pan, roofP]; const px = (e, s) => { e.style.transform = s; };
+  const cullable = [...desk.children, ...top.children].filter(e => e.classList.contains('pc')).map(e => ({ e, x: parseFloat(e.style.left), y: parseFloat(e.style.top), r: e.art ? Math.hypot(e.art.w, e.art.h) / 2 + 60 : 700 }));
+  RS.onFrame(t => { const F = t * 30, step = Math.floor(t * CONTENT.paperFps + 1e-4), tq = step / CONTENT.paperFps; ptl.totalTime(tq + LEAD, false);
+    const x = camX(F), y = camY(F), z = camZ(F), r = camR(F); px(world, `translate(540px,960px) scale(${z}) rotate(${r}deg) translate(${-x}px,${-y}px)`);
+    const L = Math.max(0, grow(F)), fx = frontX(F); px(veh, `translate(${fx - L}px,${ground(F)}px)`); px(front, `translate(${L}px,0)`); panel.style.width = L + 40 + 'px';
+    const Fq = tq * 30, v = Math.min(1, Math.abs(frontX(Fq + 1) - frontX(Fq)) / 30), k = RS.rng(step * 13 + 7); const hop = k.range(-4, 2) * v; rear.style.transform = `translate(0,${hop}px) rotate(${k.range(-.35, .35) * v}deg)`; panel.style.transform = roof.style.transform = `translate(0,${hop * .7}px)`; front.style.transform += ` translate(0,${k.range(-4, 2) * v}px)`; seats.style.transform = `translate(0,${hop * .5}px)`;
+    wr.bd.style.rotate = `${wheelTurn(frontX(Fq) - grow(Fq))}deg`; wf.bd.style.rotate = `${wheelTurn(frontX(Fq))}deg`;
+    const W = 1120 / z; for (const c of cullable) { const on = Math.hypot(c.x - x, c.y - y) < W + c.r; if (c.on !== on) { c.on = on; c.e.classList.toggle('off', !on); } } });
+  RS.boil(riders.map(p => p.bd), { fps: 4, px: 1.6, deg: 1.5 }); RS.boil([...bf, st, nt, n1, n2, ...an].map(p => p.bd), { fps: 4, px: 1.1, deg: .28, seed: 3 });
+  RS.grain({ amount: .1, fps: 12 }); RS.vignette({ amount: .26 });
+
+  /* ---------- sound on the contact frames ---------- */
+  RS.sfx(f(5), 'paper', { gain: -8 }); RS.sfx(f(15), 'marker', { gain: -14 }); RS.sfx(f(76), 'swish', { gain: -14 }); RS.sfx(f(88), 'whoosh-slow', { gain: -12 }); RS.sfx(f(166), 'whoosh-airy', { gain: -14 }); RS.sfx(f(185), 'paper', { gain: -13 }); RS.sfx(f(326), 'swish', { gain: -13 }); RS.sfx(f(101), 'impact-soft', { gain: -10 }); RS.sfx(f(106), 'paper', { gain: -12 }); RS.sfx(f(114), 'paper', { gain: -14 }); RS.sfx(f(133), 'marker', { gain: -14 }); RS.sfx(f(195), 'snap', { gain: -9 }); RS.sfx(f(204), 'snap', { gain: -7 }); RS.sfx(f(224), 'tear', { gain: -9 }); RS.sfx(f(228), 'whoosh', { gain: -11 }); RS.sfx(f(250), 'impact-soft', { gain: -7 }); [0, 7, 15].forEach((d, i) => RS.sfx(f(262 + d), 'pop', { gain: -15 + i })); RS.sfx(f(273), 'marker', { gain: -15 }); RS.sfx(f(297), 'marker', { gain: -16 }); RS.sfx(f(336), 'paper', { gain: -12 }); RS.sfx(f(355), 'pop', { gain: -7 }); RS.sfx(f(398), 'whoosh-slow', { gain: -11 });
+  RS.music({ bed: 'boombap', gain: -16 });
+  window.__timelines['paper-on-twos'] = ptl;                         // registered last, so the X-ray can read these moves too
+
+  /* ---------- printed papers ---------- */
+  function drawMap(x, w, h) { const r = RS.rng(9); x.lineJoin = x.lineCap = 'round'; const coast = () => { x.beginPath(); x.moveTo(-20, -20); x.lineTo(w * .42, -20); x.bezierCurveTo(w * .36, h * .1, w * .5, h * .16, w * .4, h * .26); x.bezierCurveTo(w * .3, h * .36, w * .36, h * .42, w * .25, h * .52); x.bezierCurveTo(w * .14, h * .62, w * .3, h * .72, w * .2, h * .84); x.lineTo(w * .26, h + 20); x.lineTo(-20, h + 20); x.closePath(); };
+    x.strokeStyle = '#cbb991'; x.lineWidth = 5; for (let i = 0; i < 22; i++) { const y = h * (i + .5) / 22 + r.range(-20, 20); x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(w * .4, y + r.range(-60, 60), w * .7, y + r.range(-60, 60), w, y + r.range(-90, 90)); x.stroke(); } for (let i = 0; i < 15; i++) { const q = w * (i + .5) / 15 + r.range(-24, 24); x.beginPath(); x.moveTo(q, 0); x.bezierCurveTo(q + r.range(-60, 60), h * .3, q + r.range(-60, 60), h * .7, q + r.range(-60, 60), h); x.stroke(); }
+    x.strokeStyle = '#f8f0dd'; x.lineWidth = 19; for (const k of [.2, .47, .69, .9]) { x.beginPath(); x.moveTo(0, h * k); x.bezierCurveTo(w * .4, h * (k + .03), w * .6, h * (k - .05), w, h * (k + .02)); x.stroke(); } x.beginPath(); x.moveTo(w * .62, 0); x.bezierCurveTo(w * .5, h * .4, w * .8, h * .6, w * .66, h); x.stroke();
+    x.fillStyle = '#c9d3a2'; for (const [a, b, c, d] of [[.78, .12, .15, .05], [.56, .58, .13, .045], [.86, .8, .12, .06]]) { x.beginPath(); x.ellipse(w * a, h * b, w * c, h * d, .3, 0, 7); x.fill(); }
+    coast(); x.fillStyle = C.water; x.fill(); x.strokeStyle = '#6f9ca4'; x.lineWidth = 6; x.stroke(); x.save(); coast(); x.clip(); x.strokeStyle = '#7fadb4'; x.lineWidth = 4; for (let i = 1; i < 5; i++) { x.save(); x.translate(-i * 30, 0); x.globalAlpha = .8 - i * .15; coast(); x.stroke(); x.restore(); } x.restore();
+    x.strokeStyle = C.water; x.lineWidth = 30; x.beginPath(); x.moveTo(w * .37, h * .41); x.bezierCurveTo(w * .55, h * .36, w * .6, h * .5, w * .78, h * .42); x.bezierCurveTo(w * .9, h * .37, w, h * .4, w + 20, h * .34); x.stroke();
+    x.globalAlpha = .16; x.strokeStyle = '#5c4320'; x.lineWidth = 3; for (const k of [1 / 3, 2 / 3]) { x.beginPath(); x.moveTo(w * k, 0); x.lineTo(w * k, h); x.stroke(); } for (const k of [.25, .5, .75]) { x.beginPath(); x.moveTo(0, h * k); x.lineTo(w, h * k); x.stroke(); } x.globalAlpha = 1; for (const k of [1 / 3, 2 / 3]) { const g = x.createLinearGradient(w * k - 60, 0, w * k + 60, 0); g.addColorStop(0, 'rgba(90,60,20,0)'); g.addColorStop(.5, 'rgba(90,60,20,.13)'); g.addColorStop(.52, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(w * k - 60, 0, 120, h); } }
+  function drawMat(x, w, h) { x.strokeStyle = 'rgba(214,240,222,.26)'; x.lineWidth = 2.5; for (let i = 0; i * 50 < w; i++) { x.globalAlpha = i % 4 ? .45 : 1; x.beginPath(); x.moveTo(i * 50 + 20, 40); x.lineTo(i * 50 + 20, h - 40); x.stroke(); } for (let i = 0; i * 50 < h; i++) { x.globalAlpha = i % 4 ? .45 : 1; x.beginPath(); x.moveTo(40, i * 50 + 30); x.lineTo(w - 40, i * 50 + 30); x.stroke(); } x.globalAlpha = 1; x.strokeStyle = 'rgba(214,240,222,.6)'; x.lineWidth = 6; x.strokeRect(36, 36, w - 72, h - 72); x.strokeStyle = 'rgba(8,40,32,.35)'; x.lineWidth = 2; const r = RS.rng(77); for (let i = 0; i < 16; i++) { const a = r() * 3, q = r() * w, y = r() * h, l = r.range(120, 420); x.beginPath(); x.moveTo(q, y); x.lineTo(q + Math.cos(a) * l, y + Math.sin(a) * l); x.stroke(); } }
+  function drawPanel(x, w, h) { x.fillStyle = C.stripe; x.fillRect(0, 0, w, 15); x.fillRect(0, h - 27, w, 12); x.fillStyle = C.roof; x.fillRect(0, h - 15, w, 15); x.fillStyle = '#fbf6e8'; for (let i = 0; i < w; i += 44) { x.beginPath(); x.moveTo(i, h - 27); x.lineTo(i + 11, h - 38); x.lineTo(i + 22, h - 27); x.fill(); } }
+  function drawSunny(x, w, h) { drawPanel(x, w, h); x.save(); x.beginPath(); x.rect(0, 15, w, h - 54); x.clip(); const cy = h * .44, star = (cx, R, c) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? R * .42 : R; x.lineTo(cx + q * Math.cos(a), cy + q * Math.sin(a)); } x.fill(); };
+    for (const k of [.24, .76]) { const cx = w * k; for (let i = 0; i < 14; i += 2) { x.fillStyle = '#b82813'; x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, 230, i * Math.PI / 7, (i + 1) * Math.PI / 7); x.fill(); } star(cx, 62, C.stripe); } const gem = (c, a, b) => { x.fillStyle = c; x.beginPath(); x.moveTo(w / 2, cy - b); x.lineTo(w / 2 + a, cy); x.lineTo(w / 2, cy + b); x.lineTo(w / 2 - a, cy); x.fill(); }; gem(C.stripe, 78, 62); gem(C.roof, 54, 42); x.restore(); }
+  function drawRoof(x, w, h) { x.fillStyle = '#fbf6e8'; for (let i = -20; i < w; i += 64) { x.beginPath(); x.moveTo(i, h); x.lineTo(i + 32, h - 20); x.lineTo(i + 64, h); x.fill(); } x.fillStyle = C.stripe; x.fillRect(0, 0, w, 11); }
+});
+</script></body></html>

@@ -11,7 +11,7 @@ Prints tossed on a pile, one marker ring that never moves: every photo lands wit
 5. One slow photo before the drop.
 6. Captions that sound like the group chat, in Taglish or English.
 
-Palette: desk `#ece6d6` with pale blue grid, marker `#ffe23d`, ink `#1d1433`, tape `#f7e9a8`, note blue `#26306e`. The photos bring the rest. Type: Permanent Marker (hook up to 158 px, drop up to 236, tape up to 72), Caveat 74 for notes, VT323 46 for the stamp.
+Palette: desk `#f4efe2` with pale blue grid, marker `#ffe23d`, ink `#1d1433`, tape `#f7e9a8`, note blue `#26306e`. The photos bring the rest. Type: Permanent Marker (hook up to 158 px, drop up to 236, tape up to 72), Caveat 74 for notes, VT323 46 for the stamp.
 
 ## Motion signature (30 fps, 120 bpm, beat = 15 f)
 | Frames | What leads | What overlaps | Curve |

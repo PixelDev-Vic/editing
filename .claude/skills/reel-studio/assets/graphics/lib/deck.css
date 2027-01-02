@@ -13,5 +13,7 @@ em{font-style:inherit}
 ol,ul{list-style:none}
 svg{display:block;overflow:visible}
 .ghost{pointer-events:none;user-select:none}
-body.hide-text .sl *:not(.ghost):not(.ghost *),body.hide-text .sl{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
-body.hide-text .sl svg text{fill:transparent!important;stroke:transparent!important}
+/* three renders per slide feed the checks: as designed, without its text, and the text alone with nothing able to hide it */
+body.hide-text .sl [data-tx]{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
+body.solo,body.solo *{background:none!important;border-color:transparent!important;box-shadow:none!important;visibility:hidden!important;overflow:visible!important;clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;text-shadow:none!important}
+body.solo{background:#fff!important}body.solo #deck .sl [data-tx]{visibility:visible!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;-webkit-text-stroke-width:0!important}

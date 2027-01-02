@@ -23,7 +23,7 @@ Talk to the user in plain words and in their language (English, Tagalog or Tagli
 | A voice-over, script or story turned into a film | `references/story.md` first: the words, the one idea, the style the story asks for. Then the build loop |
 | Their own footage edited | `references/footage.md` with `scripts/edit.mjs`, then the build loop for graphics on top |
 | Captions | `references/captions.md` with `scripts/captions.mjs` |
-| A carousel, post, cover or thumbnail | `references/design.md` with `scripts/carousel.mjs` |
+| A carousel, post, cover or thumbnail | `scripts/carousel.mjs` (draft) |
 | "Make it like this video" | `node SKILL/scripts/study.mjs <file> --save <name>`: learns its cuts, speed, overlap and rhythm. Then look at its sheets, take the *movement and structure*, never the footage, logo or exact layout |
 | "Is this good?" / a critique | `scripts/critic.mjs` on the file, open the sheets, then answer from `references/self-critique.md`: worst three first, with times and fixes |
 | Sound only | `references/sound.md` with `scripts/sfx.mjs` and `scripts/beats.mjs` |
@@ -81,13 +81,14 @@ Run the critic once more on the final, since blur and full size can reveal new f
 | `bold-business` | talking-head energy: big keywords, pops, zooms | advice, sales, education with a face |
 | `motion-cards` | clean animated cards and diagrams | explaining while someone talks; overlays on footage |
 | `paper-collage` | cut-outs, tape, stop-motion jitter | stories, history, documentary-style explainers |
-| `data-story` | one number, one chart, one turn | real data with a point |
 | `product-launch` | UI in 3D space, camera moves, soft light | apps, software, features |
 | `quiet-luxury` | serif, space, slow reveals | beauty, fashion, food, hotels, property |
 | `street-brutalist` | halftone, tape, hard cuts, loud type | streetwear, events, music, drops |
 | `photo-dump` | stacked photos, notes, scribbles | travel, recap, personal |
 | `retro-cam` | camcorder, film, date stamp | nostalgia, memories, lo-fi |
 | `caption-lab` | caption presets on a neutral stage | choosing and testing a caption look |
+
+**Status, so nobody is surprised.** Finished and checked: `kinetic-flow`, `caption-lab`, `bold-business`, `motion-cards`. Drafts that open but were not reviewed: `textured-shapes`, `logo-sting`, `street-brutalist`, `photo-dump`, `retro-cam`, `product-launch`, `paper-collage`. The carousel themes in `assets/graphics/` are also drafts, and their contrast check can miss faint text, so look at every slide. Not built: `quiet-luxury` (fonts only) and `references/design.md`. Starting from a draft is fine: run `critic.mjs`, `flicker.mjs` and `twice.mjs`, look at the sheet, and tell the user it began as a draft.
 
 ## What good means here
 - **Flow:** something always carries the energy. Every stop is chosen, and has sharp edges.
@@ -108,7 +109,6 @@ Read what the job needs, not everything.
 | `references/self-critique.md` | before reviewing anything, including other people's work |
 | `references/engine.md` | while building |
 | `references/hooks-and-formats.md` | planning, captions copy, length, specs and safe zones |
-| `references/design.md` | layout, type, colour; carousels, posts, covers |
 | `references/footage.md` | cutting, speed ramps, zooms, grades |
 | `references/captions.md` | any subtitles |
 | `references/sound.md` | choosing and mixing sound |

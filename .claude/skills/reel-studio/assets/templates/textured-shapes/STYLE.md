@@ -19,13 +19,14 @@ Palette: ink `#2A1350`, cream `#FFF0D2`, mango `#FFB21E`, coral `#FF5A3C`, ube `
 ## Motion signature (frames, 120 bpm)
 ```
 0    panting sun, caption readable, a bead of sweat starts round the rim; his eyes follow it
-43   camera lifts 34 px (anticipation), 48 drop lets go, 50-80 camera falls with it through the colour bands
+43   camera lifts 34 px (anticipation), 48 drop lets go, 50-80 camera falls with it through the colour bands:
+     the world smears along the move, the drop stays sharp
 75   SPLASH: crown 75-85, and it is a glass by 104 (foot, stem, rim, width, tips all end apart)
-78   the splash throws the letters up, each on its own arc (x / y / size / turn end 5-12f apart)
+78   the splash throws the letters up, each on its own arc (x / y / size / turn end 5-12f apart); 81 it shakes the bunting down
 93   three layers fall on gravity, 13f apart; 130 ice; 151 scoop; 160 flan; each landing rocks glass, flags, letters
 172  milk can swings in, pours, swings out as the spoon comes down in its place (200)
-212  stir speeds up (7, 6, 5, 5, 6f) while the two words trade places; 224-240 camera dives in, turning
-240  CUT on the fastest frame into the swirl, same turn; 247 a mouth opens in its eye
+211  stir while the two words trade places; 224-240 camera leans in, turning and softening; the caption stays put
+240  CUT on the fastest frame into the swirl, same turn; 246 a mouth opens in its eye
 256-270 the swirl unwinds and is swallowed: PEAK. 272 gulp, rays burst out in the flavours' colours
 304  the heat rises, he notices at 315; the edge recolours the same drawing; 358 = frame 0, still moving
 ```
@@ -36,7 +37,8 @@ Palette: ink `#2A1350`, cream `#FFF0D2`, mango `#FFB21E`, coral `#FF5A3C`, ube `
 - Easy: captions, palettes, `layers` (2-4, shape `bean | cube | strip`), scoop colour in `CONTENT`. Lines fit themselves; keep them under 12 characters to stay big.
 - New story: keep the machine, change the drawing. `assets/grain.js` gives the look: `GK.filter` on anything that changes shape, `GK.sprite` for anything that only moves, `GK.ring` for follow-through after a hit, `GK.keys` for one property at a time. Plan three objects that share a silhouette (drop, glass, swirl, sun) before drawing anything.
 - Shorter (8 s): cut milk and spoon (172-212). Longer: give the filled glass another beat. Footage: clip it inside the glass or the sun's circle.
-- **Render time:** grain is the cost. The 12 s draft took 377 s with 2 workers on a 4-core machine that was busy with other jobs (about 1 frame a second). Work on `--still` and 1-2 s slices, render the whole once. Keep each filter's `box` tight; area is what you pay for.
+- **Render time:** grain is the cost, and it is the blurring and blending, not the noise, so pre-drawn noise does not help. Anything that only moves is drawn once (`GK.sprite`) and copied (`GK.copy`). The 12 s draft took __TIME__ with 2 workers on a busy 4-core machine. Work on `--still` and 1-2 s slices. Keep each filter's `box` tight: area is what you pay for.
+- **Strobe safety (critic.mjs must stay under 5%):** this style is bright pieces on dark, so speed turns into flashing. Few wide bands in the swirl (8, not 16), turn and unwind against each other, smear whatever the camera whips past (`smear`), and let hanging things arrive after the camera stops. Recheck after changing palette, camera or stir.
 - The x-ray's "hard stop" notes here are containers growing when a child appears, not visible stops.
 
 **Good versus cheap:** the good one shades form and lets every contact have a consequence. The cheap one puts a noise overlay on clip-art and slides it about.

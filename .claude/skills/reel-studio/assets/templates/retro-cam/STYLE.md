@@ -18,10 +18,10 @@ Type: VT323 only. Titles auto-fit to 752 px, 150-218 px tall, off-white `#f4f2ea
 |---|---|---|---|
 | -13 to -8 | picture sags 3% the wrong way (anticipation) | leak starts to rise at -11 | `rs.easy` |
 | -8 to 0 | picture rolls up, fastest at the cut | rows shear, blur grows with speed, title goes with it | `power2.in` |
-| 0 to 20 | next clip arrives from below, overshoots, settles | leak leaves, title types from +2, its lines slide in 5 f apart | `rs.over`, `rs.land` |
+| 0 to 20 | next clip arrives from below, overshoots, settles | leak leaves, title types from +8, its lines slide in 5 f apart | `rs.over`, `rs.land` |
 | whole shot | zoom: slow start, main move, creep | a hand move (sideways, tilt, up) every 10-14 f, each begun at about 40% of the last | `sine.in`, `rs.land`, `rs.move` |
 
-Nothing stops: the creep, the grain of the tape and the hands carry the reading holds. The last roll ends 11 f after the loop point, so frame 0 is still settling.
+Nothing stops: the creep, the grain of the tape and the hands carry the reading holds. The last roll peaks 16 f before the loop point and ends 4 f after it, so frame 0 is still settling.
 
 **Transitions:** the vertical-hold roll with its blanking bar, always in the same direction. The leak only colours it. No static bursts, no channel-number gags.
 **Sound:** lofi bed, quiet crackle, a slow whoosh peaking on each cut, a switch click one frame after it, typing under the last title.

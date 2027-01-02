@@ -34,7 +34,7 @@ const PICK = { cover: ['paper'], statement: ['pink', 'paper', 'blue', 'yellow'],
 const DOME = { cover: .30, statement: .32, number: .2, quote: .26, cta: .36 };
 const LIP = V => V ? 0 : 66; // unprinted paper under the ink, carries the footer in the feed sizes
 DECK.run({
-  tone(s, c, all) { const prev = all[c.i - 1]?.tone, l = PICK[s.type], k = s.type === 'statement' ? c.occ % l.length : 0; const r = [...l.slice(k), ...l.slice(0, k)]; return r.find(t => t !== prev) || r[0]; },
+  tone: (s, c, all) => DECK.tone(PICK[s.type], c, all),
   pages: {
     cover: (s, c) => { const im = c.im, t = c.V; const top = t ? 0 : 0; return `<div class="pad">
         ${s.kicker ? `<div class="k">${c.rich(s.kicker)}</div>` : ''}

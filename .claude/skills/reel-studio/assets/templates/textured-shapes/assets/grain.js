@@ -1,7 +1,7 @@
 /* grain.js: textured flat shapes. Shading follows the outline of whatever it is put on, also while that outline morphs,
    because it is an inner shadow (blurred, offset alpha) dissolved into dots, not a picture of grain.
    GK.filter(id, {tones, edge, freq, box})   SVG filter markup: put it in <defs>, then filter="url(#id)"
-   GK.sprite(w, h, svg, opts)                the same look baked once to a <canvas>: use it for anything that only moves
+   GK.sprite(w, h, svg, opts)                the same look drawn once into an <img>: use it for anything that only moves. GK.copy(img) reuses the same picture
    GK.boil(ids)                              redraws the grain 10x a second and the edge 6x a second, like hand-inked frames
    GK.ring(f, hits, period, decay)           follow-through in closed form: every hit starts a fading swing (seek-safe)
    GK.keys(tl, obj, prop, [[frame, value, ease]...])   one property, many keys, each with its own ease
@@ -23,10 +23,11 @@
   GK.boil = (sel = '.gk-grain', fps = 10, edgeFps = 6) => { const live = () => [...document.querySelectorAll('filter[data-live]')]; let gk = -1, ek = -1; const L = live();
     RS.onFrame(t => { const a = Math.floor(t * fps + 1e-6), b = Math.floor(t * edgeFps + 1e-6) % 3; if (a !== gk) { gk = a; L.forEach((f, i) => f.querySelector('.gk-grain').setAttribute('seed', 3 + (a * 7 + i) % 23)); } if (b !== ek) { ek = b; L.forEach(f => f.querySelector('.gk-edge')?.setAttribute('seed', 2 + b)); } }); };
 
-  /* bake a shaded drawing to a canvas element. body may use filter="url(#t)" (tones) and filter="url(#u)" (tones2) ... */
+  /* draw a shaded picture once, before the first frame, and keep it as an image (copies share one decoded picture). body may use filter="url(#t)" (tones) and filter="url(#u)" (tones2) ... */
   GK.sprite = async (w, h, body, filters = {}, cls = '') => { const defs = Object.entries(filters).map(([id, o]) => GK.filter(id, o)).join(''); const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${body}</svg>`;
-    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0); c.className = cls; c.style.cssText = `position:absolute;left:0;top:0;width:${w}px;height:${h}px`; return c; };
-  GK.copy = src => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0); c.className = src.className; c.style.cssText = src.style.cssText; return c; };
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await im.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0);
+    const o = new Image(); o.decoding = 'sync'; o.alt = ''; o.src = URL.createObjectURL(await new Promise(r => c.toBlob(r))); await o.decode(); o.width = w; o.height = h; o.className = cls; o.style.cssText = `position:absolute;left:0;top:0;max-width:none;width:${w}px;height:${h}px`; return o; };
+  GK.copy = src => src.cloneNode();
 
   /* hits: [[frame, amount], ...]. 'sin' starts from rest (sway after a push), 'cos' starts at full size (squash on contact) */
   GK.ring = (f, hits, period = 14, decay = 12, shape = 'sin') => { let s = 0; for (const [at, amp] of hits) { const x = f - at; if (x < 0 || x > decay * 7) continue; const a = 2 * Math.PI * x / period; s += amp * Math.exp(-x / decay) * (shape === 'sin' ? Math.sin(a) : Math.cos(a)); } return s; };

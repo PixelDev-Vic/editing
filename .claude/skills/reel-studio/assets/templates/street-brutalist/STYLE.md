@@ -23,7 +23,7 @@ Palette: paper `#e2e1d9`, ink `#0c0c0b`, spot `#ffcd00`. Type px: hook and date 
 | every 60 | water dips 46 px, surges, stretches the next word | old product is flung up and left, new one drops / shoots up / floats down; header rolls 3 f behind | `sb.surge`, gravity `power2.in` |
 | 251-264 | flood fills the frame, stems squeeze to a slit | 1 beat of near silence | `power3.in` |
 | 264-285 | slit opens into the spot colour, stems contract into the date | slots 10-20 f later, CTA on beat 24 | `rs.enter`, `rs.over` |
-| 315-333 | card drains out, hook word chases it into frame 0 | loops | `power2.in` |
+| 315-333 | card drains: its level falls, the print only sags | hook word chases the level into frame 0 | `power2.in` |
 
 Bed: water swell, ticker towed by the water, a 5% push on the products.
 
@@ -37,7 +37,7 @@ Phonk or UK garage at 140-150. Impact on the first drop, thuds on landings, snap
 - Products: cut-out PNG/WebP, `src` in CONTENT. 2-4 items spread over beats 6-21 by themselves. `enter`: drop, surge, float.
 - `level` is any number 0-45. Swap floods for price, degrees, days: change `unit` and the words.
 - Shorter: 2 items and 8.8 s. Longer: add 5 beats per item and raise `data-duration`.
-- Real photos: cut them out, go high contrast, tint the main colour to the spot.
+- Real photos: cut them out, go high contrast, tint the main colour to the spot. Keep any halftone soft (dots at a third of full contrast): hard dots shimmer as soon as the product moves.
 
 ## Good against cheap
 Good: one physical cause moves everything. Cheap: glitch, shake and strobe on every beat, five fonts, a grid that nothing sits on.
