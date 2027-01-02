@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+<defs><linearGradient id="t" x1="0" x2="1"><stop offset="0" stop-color="#2d7a59"/><stop offset=".45" stop-color="#1d5a41"/><stop offset="1" stop-color="#123c2b"/></linearGradient><linearGradient id="k" x1="0" x2="1"><stop offset="0" stop-color="#8a5a47"/><stop offset=".5" stop-color="#5f3c33"/><stop offset="1" stop-color="#3f2926"/></linearGradient><linearGradient id="h" x1="0" x2="1"><stop offset="0" stop-color="#3b2a2c"/><stop offset=".5" stop-color="#22191d"/><stop offset="1" stop-color="#171216"/></linearGradient><filter id="b" filterUnits="userSpaceOnUse" x="0" y="300" width="1100" height="1700"><feGaussianBlur stdDeviation="16"/></filter>
+<path id="f" d="M420 760C414 650 470 590 548 590 628 590 676 650 670 760 666 850 640 920 606 954 580 980 520 982 492 956 452 920 426 850 420 760Z"/><clipPath id="c"><use href="#f"/></clipPath></defs>
+<!-- bun and back hair -->
+<path d="M470 560C440 470 510 410 580 426 660 440 680 520 640 580z" fill="url(#h)"/><path d="M392 800C372 640 440 540 552 540 668 540 720 640 696 800 690 860 676 900 660 920H430C410 880 398 850 392 800z" fill="url(#h)"/>
+<!-- body -->
+<path d="M468 900H628V1030C640 1090 720 1108 800 1140 900 1180 960 1260 990 1400 1020 1560 1040 1760 1046 1960H40C46 1760 64 1560 96 1400 128 1260 196 1180 300 1138 380 1106 458 1090 468 1030z" fill="url(#t)"/>
+<path d="M468 890H628V1040C620 1110 580 1136 546 1136 512 1136 476 1110 468 1040z" fill="url(#k)"/><path d="M468 930C510 1000 590 1000 628 930V1010C590 1060 510 1060 468 1010z" fill="#1d1113" opacity=".4" filter="url(#b)"/>
+<path d="M446 1066C460 1130 500 1164 546 1164S634 1130 650 1066L676 1078C664 1150 612 1196 546 1196S430 1150 418 1078z" fill="#123c2b"/>
+<path d="M250 1260C290 1420 280 1640 240 1900M850 1260C810 1420 830 1640 870 1900" fill="none" stroke="#0b2b1e" stroke-width="22" opacity=".4" filter="url(#b)"/>
+<!-- head -->
+<use href="#f" fill="url(#k)"/><g clip-path="url(#c)"><path d="M400 590H700V720C640 690 520 690 400 740z" fill="#1d1113" opacity=".5" filter="url(#b)"/></g>
+<path d="M404 790C396 650 450 570 560 568 670 570 704 660 690 790 676 720 640 680 600 656 560 690 480 700 440 700 420 720 410 750 404 790z" fill="url(#h)"/>
+</svg>

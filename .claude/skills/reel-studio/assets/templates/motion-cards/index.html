@@ -1,0 +1,135 @@
+<!doctype html><html lang="fil"><head><meta charset="utf-8"><title>Motion cards</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{--ink:#10241c;--a:#ff6a45;--b:#35c774;--ground:#dfe9df;--paper:#fff;font-family:"Bricolage Grotesque";font-weight:800;color:var(--ink);letter-spacing:-.025em;line-height:1}
+.lay{position:absolute;inset:0}
+#ground{inset:-54px;background:var(--ground);background-image:radial-gradient(circle,#b9cbbb 3.2px,transparent 3.8px);background-size:54px 54px;background-position:27px 27px}
+#win{position:absolute;left:0;top:0;z-index:2;overflow:hidden;background:#efb288}#win .in{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}#win .in>*{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+.card{position:absolute;left:0;top:0;overflow:hidden;border-radius:44px;will-change:transform}
+#c0{background:var(--ink);color:#fff;z-index:5}#c1{background:var(--a);z-index:4}#c2{background:var(--b);z-index:3}
+.sh{position:absolute;inset:0;pointer-events:none}
+.face{position:absolute;left:0;top:0;white-space:nowrap}
+#tab{position:absolute;left:0;top:0;height:86px;border-radius:26px;background:var(--paper);overflow:hidden;z-index:1;box-shadow:inset 0 0 0 5px var(--ink)}#tab .face{height:86px;display:flex;align-items:center;padding:0 32px;font-size:50px}
+.statement{padding:0 50px;display:flex;flex-direction:column;justify-content:center;font-size:120px;line-height:1.1}.statement span{position:relative}
+.mark{display:inline-block}.mark svg{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}.mark path{fill:none;stroke:var(--a);stroke-width:13;stroke-linecap:round}
+.row{display:flex;align-items:center;gap:30px;padding:0 112px 0 36px;font-size:96px}.row .n{width:92px;height:92px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:54px;letter-spacing:0;border:8px solid currentColor}.row em{font:700 72px/1 Caveat;letter-spacing:-.01em;margin-left:auto}
+.head{display:flex;align-items:center;justify-content:space-between;padding:0 112px 0 40px;font-size:58px}.head b{font-size:76px}
+.col{padding:38px 36px}.col .k{font-size:54px}.col .v{position:absolute;left:36px;bottom:92px;font-size:130px;line-height:1}.col .s{position:absolute;left:38px;bottom:38px;font-size:44px;font-weight:600}.col i{position:absolute;left:0;right:0;bottom:0;background:#fff;opacity:.34;transform-origin:50% 100%}
+.node{padding:34px 34px}.node .t{display:inline-block;font-size:38px;line-height:1;padding:10px 20px 14px;border-radius:99px;background:var(--ink);color:#fff;letter-spacing:-.01em}.node .k{position:absolute;left:34px;bottom:110px;font-size:72px}.node .v{position:absolute;left:34px;bottom:34px;font-size:84px}#c0 .node .k{font-size:58px;bottom:112px}
+#wires{position:absolute;inset:0;overflow:visible;z-index:2}#wires path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.overlay .card,.overlay #tab{filter:drop-shadow(0 18px 26px rgba(0,0,0,.28))}
+.overlay .node{padding-top:22px}.overlay #c1 .node .k,.overlay #c2 .node .k{font-size:58px;bottom:100px}.overlay #c1 .node .v,.overlay #c2 .node .v{font-size:78px;bottom:24px}
+</style></head><body>
+<div id="root" data-composition-id="motion-cards" data-start="0" data-duration="10" data-width="1080" data-height="1920" data-fps="30" data-bpm="108"></div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+/* ============ EDIT HERE ============ */
+const CONTENT = {
+  // 'speaker' = video in a window that travels with the cards | 'plain' = cards on the ground, no person
+  // 'overlay' = only the cards, transparent, kept in the lower part: render with --out cards.mov and lay it over your footage
+  stage: 'speaker',
+  video: null, videoStart: 0, videoSound: true,        // 'assets/talk.mp4' (1080x1920). null = drawn stand-in
+  face: { x: 546, y: 770 },                            // centre of the face in your footage, px on 1080x1920
+  // Three cards play every scene. Put scenes in any order, drop some, repeat a type. at = second the sentence starts; beats = when each part is spoken, from there.
+  scenes: [
+    { type: 'statement', at: 0, lines: ['Kakasweldo', 'mo lang, ubos', 'na agad?'], mark: 'ubos' },
+    { type: 'list', at: 2.0, title: 'Ganito kasi tayo:', items: ['Sweldo', 'Gastos', 'Ipon'], note: 'kung may tira\u2026', beats: [0, .42, .9] },
+    { type: 'compare', at: 4.55, title: 'Baliktarin mo:', head: ['Sweldo', 18000], left: ['Gastos muna', 212, 'ang natira'], right: ['Ipon muna', 3600, 'ang naitabi'] },
+    { type: 'diagram', at: 7.0, title: 'Pagdating ng sweldo:', from: ['Sweldo', 18000], to: [['una', 'Ipon', 3600], ['saka', 'Gastos', 14400]], beats: [0, .3, .72] },
+  ],
+  money: n => '\u20B1' + Math.round(n).toLocaleString('en-US'),
+  colors: { ink: '#10241c', a: '#ff6a45', b: '#35c774', ground: '#dfe9df' },
+};
+/* =================================== */
+const C = CONTENT, { f } = RS, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], R = $('#root'), SC = C.scenes, M = C.money, over = C.stage === 'overlay', spk = C.stage === 'speaker';
+for (const [k, v] of Object.entries(C.colors)) R.style.setProperty('--' + k, v); R.classList.toggle('overlay', over);
+
+/* ---- four layouts of the same three cards: [x, y, w, h, rotation] ---- */
+const up = C.stage === 'plain' ? -220 : 0, hi = over ? 0 : 1;
+const LAY = {
+  statement: { tab: [170, 1010 + up], c: [[84, 944 + up, 912, 440, -2], [134, 968 + up, 866, 440, 3.6], [98, 926 + up, 862, 440, -5.4]], win: [0, 0, 1080, 1920, 0, 1.08, .36] },
+  list:      { tab: [84, 782 + up], c: [[84, 886 + up, 912, 166, 0], [84, 1068 + up, 912, 166, 0], [84, 1250 + up, 912, 166, 0]], win: [84, 96, 912, 650, 64, .96, .53] },
+  compare:   { tab: [84, 782 + up], c: [[84, 886 + up, 912, 128, 0], [84, 1032 + up, 447, 390, -1], [549, 1032 + up, 447, 390, 1]], win: [224, 100, 632, 632, 316, .9, .52] },
+  diagram: hi ? { tab: [84, 404], c: [[84, 916, 312, 226, 0], [572, 990, 424, 352, 1.2], [572, 560, 424, 352, -1.2]], win: [90, 576, 300, 300, 150, .46, .5] }
+              : { tab: [84, 782], c: [[84, 1040, 312, 226, 0], [572, 1162, 424, 268, 1], [572, 880, 424, 268, -1]], win: [90, 576, 300, 300, 150, .46, .5] },
+};
+// a list with fewer than three items tucks the spare cards behind the last one
+const layOf = s => { const L = LAY[s.type], m = (s.items || []).length; return s.type !== 'list' || m >= 3 ? L : { ...L, c: L.c.map((r, i) => i < m ? r : [L.c[m - 1][0] + 16, L.c[m - 1][1] + 14, L.c[m - 1][2] - 32, L.c[m - 1][3] - 28, 0]) }; };
+const el = (cls, html, [, , w, h], tag = '') => `<div class="face ${cls}" ${tag} style="width:${w}px;height:${h}px">${html}</div>`;
+const FACE = {
+  statement: (s, L) => [el('statement', s.lines.map(l => `<span>${s.mark && l.includes(s.mark) ? l.replace(s.mark, `<span class="mark">${s.mark}<svg><path/></svg></span>`) : l}</span>`).join(''), L[0]), '', ''],
+  list: (s, L) => s.items.slice(0, 3).map((t, i, a) => el('row', `<span class="n">${i + 1}</span><span class="tx">${t}</span>${s.note && i === a.length - 1 ? `<em>${s.note}</em>` : ''}`, L[i])),
+  compare: (s, L) => [el('head', `<span>${s.head[0]}</span><b>${M(s.head[1])}</b>`, L[0]), ...[s.left, s.right].map((c, i) => { const mx = Math.max(s.left[1], s.right[1]); return el('col', `<i style="height:${Math.max(3, c[1] / mx * 62)}%"></i><span class="k">${c[0]}</span><span class="v" data-n="${c[1]}">${M(c[1])}</span><span class="s">${c[2]}</span>`, L[i + 1]); })],
+  diagram: (s, L) => { const nd = (t, c, l) => el('node', `${t ? `<span class="t">${t}</span>` : ''}<span class="k">${c[0]}</span><span class="v">${M(c[1])}</span>`, l); return [nd('', s.from, L[0]), nd(s.to[1][0], s.to[1].slice(1), L[1]), nd(s.to[0][0], s.to[0].slice(1), L[2])]; },
+};
+const faces = SC.map(s => FACE[s.type](s, layOf(s).c));
+R.innerHTML = `${over ? '' : '<div class="lay" id="ground"></div>'}<div class="lay" id="cards">${spk ? `<div id="win"><div class="in">${C.video ? `<video class="clip" src="${C.video}" data-start="0" data-duration="${R.dataset.duration}" data-media-start="${C.videoStart}" ${C.videoSound ? 'data-has-audio="true"' : ''} muted></video>` : '<img src="assets/room.svg" alt=""><img id="who" src="assets/person.svg" alt="">'}</div></div>` : ''}
+<svg id="wires" viewBox="0 0 1080 1920"></svg><div id="tab">${SC.map((s, i) => `<div class="face t${i}">${s.title || ''}</div>`).join('')}</div>${[0, 1, 2].map(c => `<div class="card" id="c${c}">${SC.map((_, i) => (faces[i][c] || '').replace('class="face', `class="face s${i}`)).join('')}</div>`).join('')}</div>`;
+
+RS.ready(tl => {
+  const D = RS.duration, n = SC.length, E = Object.fromEntries(['rs.move', 'rs.swing', 'rs.land', 'rs.over', 'rs.easy'].map(k => [k, gsap.parseEase(k)]));
+  for (const im of $$('#win img')) { const c = document.createElement('canvas'); c.width = 1188; c.height = 2112; c.getContext('2d').drawImage(im, 0, 0, 1188, 2112); c.id = im.id; c.dataset.xrayIgnore = ''; im.replaceWith(c); }
+  /* ---- fit every label to its card, whatever its length ---- */
+  const fit = (e, w, max) => { if (!e) return; const k = e.style; k.fontSize = max + 'px'; const r = e.scrollWidth || e.offsetWidth; if (r > w) k.fontSize = max * w / r + 'px'; };
+  $$('.statement').forEach(s => { const sp = $$(':scope>span', s).map(x => (x.style.width = 'max-content', x.offsetWidth)); s.style.fontSize = Math.min(150, 120 * 752 / Math.max(...sp), 120 * 372 / (s.children.length * 125)) + 'px'; });
+  $$('.row').forEach(r => { const em = $('em', r), t = $('.tx', r); t.style.display = 'inline-block'; fit(t, 640 - (em ? em.offsetWidth + 30 : 0), 96); });
+  $$('.col,.node').forEach(c => { const w = Math.min(c.offsetWidth - 68, c.closest('#c0') ? 999 : 284); for (const q of ['.k', '.v', '.s']) { const e = $(q, c); if (e) { e.style.width = 'max-content'; fit(e, w, parseFloat(getComputedStyle(e).fontSize)); } } });
+  SC.forEach((q, i) => { for (const k of ['.k', '.v']) { const l = ['#c1', '#c2'].map(c => $(`${c} .s${i} ${k}`)).filter(Boolean); if (l.length > 1) { const m = Math.min(...l.map(e => parseFloat(getComputedStyle(e).fontSize))); l.forEach(e => e.style.fontSize = m + 'px'); } } });   // twins share one size
+  $$('.mark').forEach(m => { const w = m.offsetWidth, h = m.offsetHeight, X = u => (-.15 * h + u * (w + .3 * h)).toFixed(1), Y = v => (h * (-.1 + v * 1.25)).toFixed(1), q = (...a) => a.map((v, i) => i % 2 ? Y(v) : X(v)).join(' '); $('path', m).setAttribute('d', `M${q(.62, 0)}C${q(.2, -.05, -.01, .03, 0, .5)}C${q(.01, .97, .2, 1.03, .6, 1)}C${q(.96, .98, 1.03, .92, 1, .45)}C${q(.97, .01, .7, -.04, .28, .02)}`); });
+  const tabW = SC.map((s, i) => { const e = $('.t' + i); e.style.width = 'max-content'; return s.title ? e.offsetWidth : 300; });
+
+  /* ---- mover: one property at a time, so the parts of a move start together and end apart.
+     A move that runs past the end of the reel is cut at the seam and finished on frame 0: same curve, same speed. ---- */
+  const mv = (t, p, a, b, at, d, ease) => { if (a === b) { if (at <= 0) tl.set(t, { [p]: b }, 0); return; } const e = E[ease];
+    if (at + d <= D + 1e-6) return tl.fromTo(t, { [p]: a }, { [p]: b, duration: d, ease, immediateRender: false }, at);
+    const c = (D - at) / d, k = e(c), m = a + (b - a) * k; tl.fromTo(t, { [p]: a }, { [p]: m, duration: D - at, ease: u => e(u * c) / k, immediateRender: false }, at); tl.fromTo(t, { [p]: m }, { [p]: b, duration: d * (1 - c), ease: u => (e(c + u * (1 - c)) - k) / (1 - k) }, 0); };
+  const place = (t, [x, y, w, h, r]) => gsap.set(t, { x, y, width: w, height: h, rotation: r || 0 });
+  const A = layOf(SC[0]); [0, 1, 2].forEach(c => place('#c' + c, A.c[c])); gsap.set('#tab', { x: A.tab[0], y: A.tab[1], width: tabW[0] }); gsap.set('.face', { autoAlpha: 0 }); gsap.set('.s0,.t0', { autoAlpha: 1 });
+  const W = { x: 0, y: 1, w: 2, h: 3, r: 4, k: 5, a: 6 }, win = Object.fromEntries(Object.entries(W).map(([k, i]) => [k, A.win[i]]));
+
+  const ORDER = { statement: [0, 2, 1], list: [0, 1, 2], compare: [2, 1, 0], diagram: [0, 2, 1] };      // who leads into each layout
+  const LAST = f(19);                                                                                   // the way back to scene 1 starts this long before the end
+  const go = (i, j, at) => { const a = layOf(SC[i]), b = layOf(SC[j]), s = SC[j], wrap = j === 0; const beats = [0, 1, 2].map(q => (s.beats || [])[q] ?? q * .3);
+    /* anticipation: the deck gathers before it deals */
+    ORDER[s.type].forEach((c, k) => { const q = '#c' + c, p = a.c[c], z = b.c[c], t = at + (wrap ? f(k * 1.5) : s.type === 'list' || s.type === 'diagram' ? beats[k] * .82 : f([0, 3, 6][k])), far = Math.hypot(z[0] - p[0], z[1] - p[1]) > 320 ? 3 : 0;
+      const g = s.type === 'list' ? at + f(k * 2) : t;   // a list tightens the deck at once and deals it on the beats
+      mv(q, 'x', p[0], z[0], g, f(21 + far), 'rs.move'); mv(q, 'y', p[1], z[1], t, f(25 + far), 'rs.swing'); mv(q, 'width', p[2], z[2], g, f(20), 'rs.move'); mv(q, 'height', p[3], z[3], g + f(1), f(24), 'rs.swing');
+      const tilt = s.type === 'compare' ? [0, -9, 11][c] : wrap ? 0 : [3, -5, 5][c]; if (tilt) { tl.fromTo(q, { rotation: p[4] }, { rotation: tilt, duration: f(10), ease: 'rs.easy', immediateRender: false }, t).fromTo(q, { rotation: tilt }, { rotation: z[4], duration: f(21), ease: 'rs.overBig', immediateRender: false }, t + f(10)); } else mv(q, 'rotation', p[4], z[4], t, f(28), 'rs.swing');
+      /* text changes hands on the fastest frames of the resize */
+      const old = `${q} .s${i}`, nw = `${q} .s${j}`, sw = t + f(6);
+      if ($(old)) tl.to(old, { y: -p[3] * .9, duration: f(8), ease: 'power2.in' }, sw - f(6)).set(old, { autoAlpha: 0, y: 0 }, sw + f(2));
+      if ($(nw) && p[3] > z[3]) gsap.set(nw, { top: 'auto', bottom: 0 });   // in a shrinking card the new words ride its lower edge, so they only ever rise into view
+      if ($(nw)) tl.set(nw, { autoAlpha: 1 }, sw + f(2)).fromTo(nw, { y: z[3] * .8 }, { y: 0, duration: wrap ? D - sw - f(2) - 1e-4 : f(18), ease: wrap ? 'power2.out' : 'rs.land', immediateRender: false }, sw + f(2)); });
+    const deck = s.type === 'list' || s.type === 'statement'; tl.set('#c1', { zIndex: deck ? 4 : 3 }, at).set('#c2', { zIndex: deck ? 3 : 4 }, at);   // dealt from the top of the deck; swapped while nothing overlaps
+    const tt = at + f(wrap ? 0 : 2); mv('#tab', 'x', a.tab[0], b.tab[0], tt, f(20), 'rs.move'); mv('#tab', 'y', a.tab[1], b.tab[1], tt, f(24), wrap ? 'rs.move' : 'rs.land'); mv('#tab', 'width', tabW[i], tabW[j], tt, f(18), 'rs.move');
+    if (wrap) tl.set('.t' + i, { autoAlpha: 0 }, D - f(1)).set('.t0', { autoAlpha: 1 }, D - f(1)); else tl.to('.t' + i, { y: -70, duration: f(6), ease: 'rs.exit' }, tt + f(1)).set('.t' + i, { autoAlpha: 0, y: 0 }, tt + f(7)).set('.t' + j, { autoAlpha: 1 }, tt + f(6)); if (!wrap) tl.fromTo('.t' + j, { y: 84 }, { y: 0, duration: f(15), ease: 'rs.land', immediateRender: false }, tt + f(6));
+    if (spk) { const t = at - f(wrap ? 2 : 3); for (const [k, d, e] of [['x', 23, 'rs.move'], ['y', 26, 'rs.swing'], ['w', 22, 'rs.move'], ['h', 26, 'rs.swing'], ['r', 20, 'rs.move'], ['k', 28, 'rs.swing'], ['a', 24, 'rs.swing']]) mv(win, k, a.win[W[k]], b.win[W[k]], t, f(d), e); }
+    RS.sfx(at + f(9), wrap || s.type === 'statement' ? 'whoosh-airy' : 'swish', { gain: -12 }); };
+
+  /* ---- each layout's own second beat, so the reading hold stays alive ---- */
+  const NEXT = i => (i + 1 < n ? SC[i + 1].at : D - LAST), wires = $('#wires');
+  SC.forEach((s, i) => { const t = s.at, end = NEXT(i);
+    if (i) go(i - 1, i, t - f(5));
+    if (s.type === 'statement') { const p = $(`#c0 .s${i} path`); if (p) { RS.draw(tl, [p], { at: t + f(i ? 20 : 7), dur: f(19), ease: 'rs.swing' }); tl.to(p, { strokeWidth: 17, duration: f(9), ease: 'rs.easy' }, t + f(i ? 34 : 24)).to(p, { strokeWidth: 13, duration: f(13), ease: 'rs.easy' }, t + f(i ? 43 : 33)); RS.sfx(t + f(i ? 32 : 17), 'marker', { gain: -12 }); if (!i) tl.set(p, { strokeDashoffset: 1020 }, D - f(12)); }
+      const a = LAY.statement.c, g = end - f(24); [[1, 26, -10, 4], [2, -14, -26, -5]].forEach(([c, x, y, r], k) => {  fan.push([c, g + f(k * 3), end + f(6), x, y, r]); }); }
+    if (s.type === 'list') { s.items.slice(0, 3).forEach((_, c) => { const b = t + ((s.beats || [])[c] ?? c * .3); tl.fromTo(`#c${c} .s${i} .n`, { scale: .2, rotation: -120 }, { scale: 1, rotation: 0, duration: f(18), ease: 'rs.overBig' }, b + f(4)); RS.sfx(b + f(9), 'pop', { gain: -12 }); });
+      const em = `.s${i} em`; if ($(em)) { const b = t + ((s.beats || [])[s.items.length - 1] ?? .8) + f(13); tl.fromTo(em, { clipPath: 'inset(-20% 100% -20% 0%)' }, { clipPath: 'inset(-20% -8% -20% 0%)', duration: f(18), ease: 'rs.swing' }, b); tl.fromTo(em, { rotation: 5, x: 24 }, { rotation: -3, x: 0, duration: f(24), ease: 'rs.land' }, b); } }
+    if (s.type === 'compare') { [1, 2].forEach((c, k) => { const b = t + f(7 + k * -6), v = $(`#c${c} .s${i} .v`), N = +v.dataset.n; const unit = 10 ** Math.max(0, String(Math.round(N)).length - 2); RS.onFrame(t => { const u = Math.min(1, Math.max(0, (Math.floor((t - b) * 10 + 1e-6) / 10) / f(34))); v.textContent = M(u >= 1 ? N : Math.round(N * E['rs.land'](u) / unit) * unit); }); tl.fromTo(`#c${c} .s${i} i`, { scaleY: 0 }, { scaleY: 1, duration: f(30), ease: 'rs.land' }, b); });
+      tl.to(`#c2 .s${i} .v`, { scale: 1.1, transformOrigin: '0% 90%', duration: f(10), ease: 'rs.easy' }, t + f(41)).to(`#c2 .s${i} .v`, { scale: 1, duration: f(16), ease: 'rs.easy' }, t + f(51)); RS.sfx(t + f(44), 'ding', { gain: -14 }); }
+    if (s.type === 'diagram') { const L = LAY.diagram.c, [x0, y0] = [L[0][0] + L[0][2] - 20, L[0][1] + L[0][3] / 2], b = s.beats || [0, .3, .7]; [2, 1].forEach((c, k) => { const X = L[c][0] - 16, Y = L[c][1] + L[c][3] / 2, at = t + b[k + 1] + f(2), d = `M${x0} ${y0}C${x0 + 130} ${y0} ${x0 + 30} ${Y} ${X - 4} ${Y}`, hd = `M${X - 34} ${Y - 28}L${X} ${Y}L${X - 34} ${Y + 28}`;
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.innerHTML = [['#fff', 34], [C.colors.ink, 15]].map(([c, w]) => [d, hd].map(q => `<path d="${q}" stroke="${c}" stroke-width="${w}"/>`).join('')).join(''); wires.append(g); const P = [...g.children];
+        gsap.set(g, { autoAlpha: 0 }); tl.set(g, { autoAlpha: 1 }, at); RS.draw(tl, [P[0], P[2]], { at, dur: f(17), ease: 'rs.swing' }); RS.draw(tl, [P[1], P[3]], { at: at + f(11), dur: f(9), ease: 'rs.land' }); tl.to(P, { strokeDashoffset: 1020, duration: f(10), ease: 'rs.swing' }, end - f(6) + f(k * 2)).to(g, { autoAlpha: 0, duration: f(3), ease: 'none' }, end - f(1)); RS.sfx(at + f(12), 'tick', { gain: -10 }); });
+      tl.to(`.s${i} .t`, { scale: 1.14, duration: f(9), ease: 'rs.easy', stagger: f(8) }, t + b[2] + f(24)).to(`.s${i} .t`, { scale: 1, duration: f(14), ease: 'rs.easy', stagger: f(8) }, t + b[2] + f(33)); } });
+  go(n - 1, 0, D - LAST);
+
+  /* ---- the bed: everything breathes a little on its own clock, and the clock closes with the loop ---- */
+  const sin = (k, t, p = 0) => Math.sin(2 * Math.PI * k * t / D + p), B = [0, 1, 2].map(c => $('#c' + c)), inn = $('#win .in'), who = $('#who'), wn = $('#win'), bump = (t, a, b) => { const e = E['rs.swing']; return t <= a || t >= b ? 0 : t < a + f(18) ? e((t - a) / f(18)) : 1 - e(Math.min(1, Math.max(0, (t - (b - f(14))) / f(14)))); };
+  if (!over) tl.fromTo('#ground', { y: 0 }, { y: 54, duration: D, ease: 'none' }, 0);   // one dot of travel = a seamless floor
+  RS.onFrame(t => { B.forEach((e, c) => { let x = 4 * (sin(3, t, c) - Math.sin(c)), y = 6 * (sin(4, t, c * 2) - Math.sin(c * 2)), r = .5 * sin(3, t, c * 1.4 + 1); for (const q of fan) if (q[0] === c) { const u = bump(t, q[1], q[2]); x += q[3] * u; y += q[4] * u; r += q[5] * u; } e.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; e.style.rotate = r.toFixed(3) + 'deg'; });
+    if (!spk) return; const { x, y, w, h, r } = win, k = Math.max(win.k * (1 + .025 * (1 - Math.cos(2 * Math.PI * 2 * t / D))), w / 1080, h / 1920); Object.assign(wn.style, { width: w + 'px', height: h + 'px', borderRadius: r + 'px', transform: `translate(${x}px,${y}px)` });
+    const ix = Math.min(0, Math.max(w - 1080 * k, w / 2 - C.face.x * k)), iy = Math.min(0, Math.max(h - 1920 * k, h * win.a - C.face.y * k)); inn.style.transform = `translate(${ix}px,${iy}px) scale(${k})`;
+    if (who) who.style.transform = `translate(${4 * sin(5, t)}px,${5 * sin(9, t)}px) rotate(${.5 * sin(4, t)}deg)`; });
+  if (!over) RS.grain({ amount: .045 }); RS.music({ bed: 'lofi', gain: -19 });
+});
+const fan = [];
+</script></body></html>

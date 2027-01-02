@@ -141,12 +141,13 @@
       await Promise.all([...fams].map(f => document.fonts.load(f, 'AaBb0\u20B1\u00F1').catch(() => {}))); await document.fonts.ready;
       await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
       const tl = gsap.timeline({ paused: true }); await build(tl); if (tl.duration() < RS.duration) tl.set({}, {}, RS.duration);
-      tl.eventCallback('onUpdate', () => runHooks(tl.time())); window.__timelines[RS.id] = tl; tl.progress(1, true).progress(0, true).totalTime(0.0001).totalTime(0); runHooks(0); dev(tl); return true; })().catch(e => { window.__rsError = String(e && e.stack || e); console.error(e); throw e; }); return window.__rsReady; };
+      tl.eventCallback('onUpdate', () => { if (!rewinding) runHooks(tl.time()); }); window.__timelines[RS.id] = tl; tl.progress(1, true).progress(0, true).totalTime(0.0001).totalTime(0); runHooks(0); dev(tl); return true; })().catch(e => { window.__rsError = String(e && e.stack || e); console.error(e); throw e; }); return window.__rsReady; };
   const clips = () => RS._clips ||= [...document.querySelectorAll('[data-start][data-duration]')].filter(e => !e.hasAttribute('data-composition-id') && !/^(AUDIO)$/.test(e.tagName));
+  let rewinding = false;
   const runHooks = t => { const fr = Math.floor(t * RS.fps + 1e-4); for (const h of window.__rsFrame) h(t, fr); for (const c of clips()) { const s = +c.dataset.start, on = t >= s - 1e-4 && t < s + +c.dataset.duration - 1e-4; c.style.visibility = on ? '' : 'hidden'; } };
   /* the renderer calls this; awaiting it guarantees the frame is fully painted */
   /* always arrive from before: going backward, GSAP applies overlapping tweens in reverse order and another one wins, so a frame would depend on where the page was last */
-  window.__rsSeek = async t => { t = Math.max(0, t); for (const tl of Object.values(window.__timelines)) { if (t <= tl.totalTime()) tl.totalTime(0, true).totalTime(1e-4, true); if (t > 1e-4) tl.totalTime(t, false); else tl.totalTime(0, true); } runHooks(t);
+  window.__rsSeek = async t => { t = Math.max(0, t); for (const tl of Object.values(window.__timelines)) { if (t <= tl.totalTime()) { rewinding = true; tl.totalTime(0, false).totalTime(1e-4, false); rewinding = false; /* events stay on, so counters and onUpdate values rewind too */ } if (t > 1e-4) tl.totalTime(t, false); else tl.totalTime(0, false); } runHooks(t);
     if (window.__rsVideo) await window.__rsVideo(t); };
 
   /* dev player: open index.html in any browser to watch it loop with a scrubber. Off inside renderers and editors. */

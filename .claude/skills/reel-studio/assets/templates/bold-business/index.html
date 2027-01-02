@@ -1,0 +1,214 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bold business</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:#15191f;font-family:Montserrat;font-weight:900;text-transform:uppercase;--key:#ffe500;--bad:#ff4230;--ink:#0a0a0a;--paper:#f6f3ea}
+.lay{position:absolute;inset:0}
+#shot{z-index:1;overflow:hidden;background:#15191f}#cam,#move,#person{position:absolute;inset:0;transform-origin:50% 50%}
+#move canvas,#move video,#move img{position:absolute;inset:0;width:1080px;height:1920px;object-fit:cover}
+#person{transform:translateY(90px) scale(.9)}#headG{position:absolute;inset:0;transform-origin:540px 930px}#bodyG{position:absolute;inset:0;transform-origin:50% 100%}
+#dim{background:#06070a;opacity:0}
+/* huge words that live between the room and the speaker */
+.behind{position:absolute;left:48px;width:984px;top:0;font-family:Anton;font-weight:400;line-height:1;white-space:nowrap;text-align:center}
+.behind>div{display:inline-block}
+.lead{position:absolute;left:84px;top:276px;font-size:84px;line-height:1;color:#fff;white-space:nowrap}
+.cap{position:absolute;line-height:1.02;color:#fff;letter-spacing:-.015em}
+.cap>div{white-space:nowrap}
+.cap,.lead{-webkit-text-stroke:14px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 8px 0 rgba(0,0,0,.5))}
+.key{color:var(--key)}
+#front,#tower{z-index:10}#plate{position:absolute;z-index:20;background:var(--key);overflow:hidden;will-change:transform}
+.blk{position:absolute;left:84px;width:236px;border-radius:7px;background:var(--key);color:var(--ink);font-size:39px;letter-spacing:-.02em;text-transform:none;display:grid;place-items:center;box-shadow:inset 0 -9px 0 #cfae00,0 0 0 5px var(--ink)}
+#pn{position:absolute;left:0;top:0;font-family:Anton;font-weight:400;line-height:1;white-space:nowrap;color:var(--ink);transform-origin:0 0;will-change:transform;font-kerning:none}#pn span{display:inline-block}
+#same{position:absolute;left:84px;right:84px;top:1120px;color:#fff;letter-spacing:-.02em;line-height:1.04}#same>div{white-space:nowrap}
+#was{position:absolute;left:84px;top:450px;font:400 168px/1 Anton;color:#fff;transform-origin:0 100%}#was span{display:inline-block}#was i{position:absolute;left:-16px;right:-16px;top:50%;height:20px;border-radius:4px;background:var(--ink);transform-origin:0 50%}
+#top{z-index:40}
+#strike{position:absolute;height:26px;background:var(--bad);border-radius:4px;transform-origin:0 50%;z-index:2}
+#card{position:absolute;left:84px;top:948px;width:804px;height:484px;background:var(--paper);color:var(--ink);border-radius:10px;box-shadow:0 34px 0 -18px rgba(0,0,0,.35),0 50px 90px rgba(0,0,0,.55);overflow:hidden;transform-origin:60% 120%}
+#card .h{position:absolute;left:44px;right:44px;top:30px;font-size:36px;letter-spacing:.06em;display:flex;justify-content:space-between;border-bottom:5px solid var(--ink);padding-bottom:20px}
+#card .r{position:absolute;left:44px;right:44px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+#r1{top:118px;height:104px;font-size:54px;font-weight:700;letter-spacing:-.02em;text-transform:none}#r1 b{font-weight:800}
+#r1s{position:absolute;left:34px;right:34px;top:163px;height:16px;border-radius:4px;background:var(--bad);transform-origin:0 50%}
+#bar{position:absolute;left:0;right:0;bottom:0;height:238px;display:flex}#bar i{flex:1;background:var(--key);transform-origin:50% 100%}
+#r2{bottom:0;height:238px;font-size:60px;letter-spacing:-.02em;text-transform:none}#r2 b{font:400 158px/1 Anton;letter-spacing:0}
+</style></head><body>
+<div id="root" data-composition-id="bold-business" data-start="0" data-duration="12.5" data-width="1080" data-height="1920" data-fps="30" data-bpm="120"></div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+/* ============ EDIT HERE ============ */
+const CONTENT = {
+  // Your talking head, 1080x1920. null = drawn placeholder. start = seconds into the clip.
+  video: null,            // 'assets/talk.mp4'
+  matte: null,            // optional 'assets/talk-matte.webm': same clip, background removed (STYLE.md says how). With it the giant words pass BEHIND the head; without it they shrink to sit above it.
+  videoStart: 0, videoSound: true,
+  face: { x: 540, y: 795, hair: 590 },                        // in YOUR footage, px on 1080x1920: face centre (punches aim here) and the top of the hair
+  // 1 hook: small line in front, giant word behind the head
+  hook:  { lead: 'I got', big: 'faster', lead2: 'and got paid', big2: 'less' },
+  // 2 the argument as blocks: every block is one unit. Totals are computed, so the maths is always right.
+  proof: { money: '\u20B1', rate: 500, per: '/hr', before: 10, after: 2, says: ['One logo took', '10 hours'], then: ['Now it takes', 'two'] },
+  slam:  ['Same logo.', 'Same client.'],                      // 3 under the number
+  turn:  { lead: 'Stop selling', strike: 'hours', lead2: 'Price the', big: 'result' },   // 4 the flip
+  card:  { title: 'Sample invoice', no: 'No. 014', oldRow: '2 hrs \u00D7 \u20B1500', newRow: '1 logo, done', price: 5000 },  // 5 proof
+  loop:  'Because',                                           // last word runs into the first line when the reel restarts
+  // when each line is SPOKEN (seconds). Move these to your voice; the choreography follows.
+  at: { lead2: .72, less: 1.3, logo: 2.16, hours: 2.85, now: 3.98, two: 4.46, same: 5.76, client: 6.1, stop: 7.4, strike: 7.84, price: 8.42, result: 8.72, card: 9.66, one: 10.16, paid: 10.62, loop: 11.68 },
+  colors: { key: '#ffe500', bad: '#ff4230' },
+};
+/* =================================== */
+const C = CONTENT, A = C.at, { f } = RS, $ = s => document.querySelector(s), money = n => C.proof.money + Math.round(n).toLocaleString('en-US'), N = Math.max(2, Math.min(14, C.proof.before)), K = Math.max(0, Math.min(N - 1, C.proof.after));
+const vid = (src, cls) => `<video class="clip ${cls}" src="${src}" data-start="0" data-duration="${12.5}" data-media-start="${C.videoStart}" ${C.videoSound && cls === 'foot' ? 'data-has-audio="true"' : ''} muted></video>`;
+const words = (t, cls = '') => t.split(' ').map(w => `<span class="w ${cls}" style="display:inline-block">${w}</span>`).join(' ');
+$('#root').style.setProperty('--key', C.colors.key); $('#root').style.setProperty('--bad', C.colors.bad);
+const P0 = 1440, GAP = 8, PITCH = Math.min(104, 920 / N), BH = PITCH - GAP;
+$('#root').innerHTML = `
+<section class="lay" id="shot"><div id="cam"><div id="move">
+  ${C.video ? vid(C.video, 'foot') : '<img src="assets/room.svg" alt="">'}
+  <div class="lay" id="dim" data-xray-ignore></div><div class="behind" id="g1" data-deco><div>${C.hook.big}</div></div><div class="behind" id="g2"><div>${C.hook.big2}</div></div><div class="behind" id="g3"><div>${C.turn.big}</div></div>
+  ${C.video ? (C.matte ? vid(C.matte, 'cut') : '') : '<div id="person"><div id="bodyG"><img src="assets/body.svg" alt=""><div id="headG"><img src="assets/head.svg" alt=""></div></div><img id="mic" src="assets/mic.svg" alt=""></div>'}
+</div></div></section>
+<section class="lay" id="tower">${Array.from({ length: N }, (_, i) => `<div class="blk" style="top:${P0 - (i + 1) * PITCH}px;height:${BH}px">${money(C.proof.rate)}${C.proof.per}</div>`).join('')}</section>
+<section class="lay" id="front">
+  <div class="cap" id="c1" style="left:360px;width:528px;top:1130px"><div><span class="L">${C.proof.says[0]}</span></div><div><span class="L key">${C.proof.says[1]}</span></div></div>
+  <div class="cap" id="c2" style="left:360px;width:528px;top:1110px"><div><span class="L">${C.proof.then[0]}</span></div><div><span class="L key">${C.proof.then[1]}</span></div></div>
+</section>
+<section id="plate"><div id="pn"></div><div id="was"><span>${money(C.proof.rate * N)}</span><i></i></div><div id="same">${C.slam.map(s => `<div><span class="L">${s}</span></div>`).join('')}</div></section>
+<section class="lay" id="top">
+  <div class="lead" id="l1">${C.hook.lead}</div><div class="lead" id="l2">${C.hook.lead2}</div><div class="lead" id="l3">${C.turn.lead2}</div><div class="lead" id="l4">${C.loop}</div>
+  <div class="cap" id="c3" style="left:96px;width:780px;top:1130px;text-align:center"><div><span class="L">${C.turn.lead}</span></div><div style="position:relative;display:inline-block"><span class="L key">${C.turn.strike}</span><i id="strike"></i></div></div>
+  <div id="card"><div class="h"><span>${C.card.title}</span><span>${C.card.no}</span></div><div class="r" id="r1"><span>${C.card.oldRow}</span><b>${money(C.proof.rate * K)}</b></div><i id="r1s"></i><div id="bar">${'<i></i>'.repeat(N)}</div><div class="r" id="r2"><span>${C.card.newRow}</span><b>${money(C.card.price)}</b></div></div>
+</section>`;
+
+RS.ready(tl => {
+  /* drawn placeholder: painted once to canvas, so camera moves stay cheap to render */
+  for (const im of document.querySelectorAll('#move img')) { const c = document.createElement('canvas'), q = /room/.test(im.src) ? 1 : 1.3; c.width = 1080 * q; c.height = 1920 * q; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); c.id = im.id; c.dataset.xrayIgnore = ''; im.replaceWith(c); }
+  const D = RS.duration, W = 1080;
+  /* ---- type: every line is fitted to its slot, so longer or shorter copy still lands ---- */
+  // giant words: wanted cap-top and width ON SCREEN, undone for the camera pose of that shot. Capped so the head never hides more than a third.
+  const fy0 = C.face.y, fitG = (sel, w, k, y) => { const el = $(sel + '>div'), top = 388, hair = (C.face.hair - fy0) * k + fy0 + y, cap = C.video && !C.matte ? Math.max(130, Math.min(384, hair - top - 18)) : 384, s = RS.fit(el, w / k, { max: cap / .862 / k })[0]; $(sel).style.top = (top - y - fy0) / k + fy0 - s * .06 + 'px'; };
+  fitG('#g1', 880, 1.06, 24); fitG('#g2', 900, 1.2, 96); fitG('#g3', 900, 1.07, 26);
+  RS.fit('.lead', 780, { max: 84 });
+  for (const [id, sizes, w] of [['#c1', [88, 190], 528], ['#c2', [88, 250], 528], ['#c3', [104, 176], 780]]) document.querySelectorAll(id + ' .L').forEach((e, i) => RS.fit(e, w, { max: sizes[i] }));
+  const S = Object.fromEntries(['#c1', '#c2', '#c3', '#l1', '#l2', '#l3', '#l4'].map(s => [s, RS.split(s[1] === 'l' ? s : s + ' .L')]));
+  document.querySelectorAll('#same .L').forEach(e => RS.fit(e, 800, { max: 112 })); const same = RS.split('#same .L');
+  RS.fit('#r2 span', 290, { max: 60 }); RS.fit('#r2 b', 400, { max: 150 }); RS.fit('#r1 span', 470, { max: 54 }); const st = $('#strike'), hw = $('#c3 .key').getBoundingClientRect(); Object.assign(st.style, { left: '-22px', width: hw.width + 44 + 'px', top: hw.height * .47 + 'px' });
+
+  /* ---- the camera: hard cuts that overshoot into place, then keep pushing. One wrapper cuts (cam), one never stops (move). ---- */
+  const fx = C.face.x, fy = C.face.y, cam = $('#cam'); cam.style.transformOrigin = `${fx}px ${fy}px`;
+  const cut = (t, jump, to, ease = 'rs.enter', d = 11) => { tl.set('#cam', jump, t).to('#cam', { ...to, duration: f(d), ease }, t); };
+  RS.push(tl, '#move', { at: 0, dur: A.logo, from: 1.0, to: 1.05 });
+  tl.set('#cam', { scale: 1.06, x: 0, y: 24 }, 0);
+  cut(A.less, { scale: 1.13, y: 20 }, { scale: 1.2, y: 96 }, 'rs.over', 13);                                       // LESS lands on him: the frame sinks with the word
+  tl.to('#cam', { scale: 1.3, x: 158, y: 70, duration: f(19), ease: 'rs.push' }, A.logo - f(5));                   // pan right, making room for the tower
+  tl.to('#move', { scale: 1.1, duration: 3.3, ease: 'none' }, A.logo);
+
+  /* ---- 1 hook. Each giant word moves like its meaning: FASTER streaks through, LESS drops like a weight ---- */
+  const g = { a: '#g1>div', b: '#g2>div', c: '#g3>div' }; gsap.set('#g1', { color: C.colors.key }); gsap.set('#g2', { color: C.colors.bad }); gsap.set('#g3', { color: C.colors.key });
+  const V0 = -62;                                                                                                 // x of FASTER on the loop seam: the last frames of the reel feed frame 0
+  tl.fromTo(g.a, { x: V0, skewX: -13, transformOrigin: '50% 100%' }, { x: 0, skewX: -4, duration: f(20), ease: 'power4.out' }, 0);
+  tl.to(g.a, { x: 1500, skewX: -24, duration: f(9), ease: 'power2.in' }, A.less - f(10));
+  tl.fromTo(S['#l1'], { y: 0 }, { y: -10, duration: A.lead2, ease: 'none' }, 0);
+  const pop = (els, at, { d = 9, st = f(3), y = 54, s = .74, ease = 'rs.over' } = {}) => { tl.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: f(2), ease: 'none', stagger: st }, at); tl.fromTo(els, { y }, { y: 0, duration: f(d), ease, stagger: st }, at); tl.fromTo(els, { scale: s }, { scale: 1, duration: f(d + 3), ease, stagger: st }, at); };
+  const slam = (els, at, from = 1.9, origin = '50% 50%') => { tl.fromTo(els, { autoAlpha: 0 }, { autoAlpha: 1, duration: f(2), ease: 'none' }, at - f(4)); tl.fromTo(els, { scale: from, rotation: -5 }, { scale: 1, rotation: 0, duration: f(13), ease: 'rs.slam', transformOrigin: origin }, at - f(4)); };
+  CustomEase.create('rs.slam', 'M0,0 C0.1,0 0.2,0.55 0.31,1.1 0.36,1.24 0.5,0.97 0.62,0.97 0.78,0.97 0.8,1 1,1');
+  const away = (els, at, { y = -70, x = 0, d = 5 } = {}) => tl.to(els, { y, x, autoAlpha: 0, duration: f(d), ease: 'rs.exit', stagger: f(.6) }, at);
+  away(S['#l1'], A.lead2 - f(3)); pop(S['#l2'], A.lead2 - f(1));
+  tl.fromTo(g.b, { y: -900 }, { y: 0, duration: f(9), ease: 'power3.in' }, A.less - f(8)).fromTo(g.b, { scaleY: 1.16 }, { scaleY: .86, duration: f(2), ease: 'power2.out', transformOrigin: '50% 82%' }, A.less + f(1)).to(g.b, { scaleY: 1, duration: f(12), ease: 'rs.overBig' }, A.less + f(3));
+  away(S['#l2'], A.logo - f(6), { x: 190, y: 0, d: 7 }); tl.to(g.b, { x: 1300, duration: f(10), ease: 'rs.exit' }, A.logo - f(7));
+
+  if (C.video && !C.matte) for (const [q, k] of [['#g1', 1.06], ['#g2', 1.2], ['#g3', 1.07]]) Object.assign($(q).style, { left: (104 - fx) / k + fx + 'px', width: 780 / k + 'px', textAlign: 'left' });   // left edge undone for that shot's zoom
+  tl.to('#dim', { opacity: C.video && !C.matte ? .28 : .62, duration: f(5), ease: 'power2.out' }, A.less).to('#dim', { opacity: 0, duration: f(16), ease: 'power1.inOut' }, A.logo - f(4));   // the room goes dark when the bad news lands
+
+  /* ---- 2 the tower. Each hour shoves in under the price and lifts it. ---- */
+  const blk = gsap.utils.toArray('.blk'), t0 = A.logo + f(3), span = A.hours - A.logo + f(13), landAt = i => t0 + f(6) + span * Math.pow(i / (N - 1), .78);
+  blk.forEach((b, i) => { const at = landAt(i) - f(7); tl.fromTo(b, { x: -420 }, { x: 0, duration: f(9), ease: 'rs.over' }, at); tl.fromTo(b, { rotation: i % 2 ? 9 : -12 }, { rotation: 0, duration: f(12), ease: 'rs.over' }, at); });
+  const PH = 128, yTop = n => P0 - n * PITCH - PH - 3;                                                            // top edge of the price plate when it rests on n blocks
+  const p = { x: 76, y: yTop(0), w: 252, h: PH, k: 1 }, pl = $('#plate'), pn = $('#pn'), tDrop = A.two + f(1), tHit = tDrop + f(11), tGrow = A.same - f(8);
+  const lift = { v: yTop(0), get y() { return this.v; }, set y(a) { this.v = parseFloat(a); } }; const keys = [[landAt(0) - f(4), yTop(0)], ...blk.map((_, i) => [landAt(i) + f(1), yTop(i + 1)])];
+  RS.through(tl, lift, 'y', keys.map(([t, y]) => [t, y])); RS.onFrame(t => { if (t <= keys[0][0]) lift.v = keys[0][1]; });   // before its first key the path holds its start, whatever frame was drawn last
+  tl.fromTo(p, { x: -330 }, { x: 76, duration: f(13), ease: 'rs.over' }, t0 - f(2));
+  pop(S['#c1'].slice(0, -C.proof.says[1].split(' ').length), A.logo + f(2)); slam('#c1 .key', A.hours, 1.9, '0% 80%');
+  /* the word TWO knocks the extra hours out; the price loses its floor */
+  away(S['#c1'], A.now - f(3)); const nT = C.proof.then[1].split(' ').length; pop(S['#c2'].slice(0, -nT), A.now); slam('#c2 .key', A.two, 2.4, '8% 80%');
+  const r = RS.rng(21); tl.to('#tower', { x: 14, duration: f(4), ease: 'power1.in' }, A.two - f(4)).to('#tower', { x: 0, duration: f(10), ease: 'rs.over' }, A.two);
+  /* knocked out as a fan: each block leaves along its own row, so no pixel sees more than one of them (a shared path strobes) */
+  blk.slice(K).forEach((b, i, all) => { const at = A.two + f(i * .9), d = f(r.range(14, 18)), fan = -(i - (all.length - 1) / 2) * 74, fall = 330; tl.to(b, { x: 1290, duration: d, ease: 'power1.out' }, at); tl.to(b, { y: fan + fall, duration: d, ease: u => (fan * u + fall * (2.1 * u * u - 1.1 * u)) / (fan + fall) }, at); tl.to(b, { rotation: r.sign() * r.range(28, 75), scale: r.range(1.05, 1.3), duration: d, ease: 'none' }, at); tl.set(b, { color: 'transparent' }, at + f(1)); });
+  const fall = { y: 0 }; tl.to(fall, { y: yTop(K) - yTop(N), duration: tHit - tDrop, ease: 'power2.in' }, tDrop);
+  tl.fromTo('#plate', { scaleX: 1, scaleY: 1 }, { scaleX: 1.16, scaleY: .74, duration: f(2), ease: 'power2.out', transformOrigin: '50% 100%', immediateRender: false }, tHit).to('#plate', { scaleX: 1, scaleY: 1, duration: f(13), ease: 'rs.overBig' }, tHit + f(2));
+  tl.set('#plate', { backgroundColor: C.colors.bad }, tDrop + f(4)).set('#pn', { color: '#fff' }, tDrop + f(4));
+  const pre = C.proof.rate * N, post = C.proof.rate * K;
+  const pend = { x: 0, y: 0 };
+  /* an impact is ONE damped dip: a shake that alternates every frame makes high-contrast edges strobe */
+  const dip = (at, a) => RS.onFrame(t => { const u = (t - at) * 30 / 2.4; if (u > 0 && u < 9) pend.y += a * u * Math.exp(1 - u); });
+  RS.onFrame(() => { pend.x = pend.y = 0; }); dip(A.less + f(1), 30); dip(A.hours, 9); dip(A.two, 9); dip(tHit, 26); dip(A.stop + f(12), 11); dip(A.result + f(2), -12);
+  RS.onFrame(() => { for (const s of ['#shot', '#tower', '#front', '#c3']) $(s).style.translate = `${pend.x.toFixed(2)}px ${pend.y.toFixed(2)}px`; });
+
+  /* ---- 3 the plate becomes the scene, then we fly through its zero ---- */
+  tl.to(p, { k: .93, duration: f(5), ease: 'power2.out' }, tGrow - f(4));
+  const big = { u: 0, v: 0 }; tl.to(big, { u: 1, duration: f(13), ease: 'rs.move' }, tGrow).to(big, { v: 1, duration: f(15), ease: 'rs.move' }, tGrow + f(2));   // width leads height
+  tl.fromTo('#was span', { y: 120, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: f(11), ease: 'rs.enter' }, tGrow + f(9)).fromTo('#was i', { scaleX: 0 }, { scaleX: 1, duration: f(8), ease: 'rs.snap' }, A.same + f(7));
+  const nS = C.slam[0].split(' ').length; pop(same.slice(0, nS), A.same, { y: 90, d: 11 }); pop(same.slice(nS), A.client, { y: 90, d: 11 });
+  const fsBig = 340, zT = A.stop - f(2), zD = f(17), z = { o: 0, k: 0 };                                          // zT = the fastest frame of the flight
+  tl.to(z, { o: 1, duration: f(8), ease: 'rs.enterSoft' }, zT - zD - f(1)).to(z, { k: 1, duration: zD, ease: 'power2.in' }, zT - zD);
+  let shown = null, hole = null, numW = 0, base = 0;
+  const setNum = (v, mode = '') => { if (v + mode === shown) return; shown = v + mode; const m = money(v), i = hole?.i ?? 0; if (mode === 'measure') pn.innerHTML = [...m].map(c => `<span>${c}</span>`).join(''); else if (mode === 'fly') pn.innerHTML = `<span class="rest">${m.slice(0, i)}</span><span>${m[i]}</span><span class="rest">${m.slice(i + 1)}</span>`; else pn.textContent = m; };
+  { pn.style.fontSize = '300px'; setNum(post, 'measure'); hole = counter(pn); setNum(post); const s = Math.min(fsBig, 300 * 930 / pn.offsetWidth); p.big = s / 300; numW = pn.offsetWidth; p.bigW = numW * p.big; }
+  const wPre = (setNum(pre), pn.offsetWidth), wPost = (setNum(post), pn.offsetWidth), wNow = () => pn.offsetWidth;
+  const s0 = Math.min(.29, 226 / Math.max(wPre, wPost)), lerp = (a, b, t) => a + (b - a) * t;
+  RS.onFrame(t => {
+    const rising = t < tDrop, flying = z.k > 0; setNum(rising ? C.proof.rate * Math.max(1, blk.filter((_, i) => landAt(i) <= t + f(2)).length) : lerp(pre, post, Math.round(Math.min(1, (t - tDrop) / (tHit - tDrop)) * (N - K)) / (N - K)), flying ? 'fly' : ''); if (flying) pn.querySelectorAll('.rest').forEach(e => e.style.opacity = Math.max(0, 1 - z.k * 9));
+    const y = lift.y + fall.y, x = p.x, { u, v } = big, L = lerp(x, 0, u), Rr = lerp(x + p.w, W, u), T = lerp(y, 0, v), B = lerp(y + PH, 1920, v), w = Rr - L, h = B - T;
+    Object.assign(pl.style, { left: L + 'px', top: T + 'px', width: w + 'px', height: h + 'px', borderRadius: 9 * (1 - u) + 'px', boxShadow: `0 0 0 ${6 * (1 - v)}px #0a0a0a`, zIndex: 20 });
+    const grow = v, s = lerp(s0 * (t > tGrow - f(4) ? p.k : 1), p.big * (1 + .035 * Math.max(0, t - A.same)), grow), nw = wNow() * s, cy = h * lerp(.5, 840 / 1920, v); let nx = w / 2 - nw / 2, ny = cy - 300 * s * .5;
+    const Z = z.k > 0 ? Math.exp(Math.log(hole.full / p.big * 1.25) * z.k) : 1;
+    if (Z > 1) { const hx = nx + hole.cx * s, hy = ny + hole.cy * s, m = Math.min(1, z.k * 1.15), tx = lerp(hx, 540, m), ty = lerp(hy, 900, m); nx = tx - hole.cx * s * Z; ny = ty - hole.cy * s * Z; }
+    pn.style.transform = `translate(${nx}px,${ny}px) scale(${s * Z})`; for (const [q, d] of [['#same', 620], ['#was', -500]]) { const e = $(q); e.style.translate = Z > 1 ? `0 ${(Z - 1) * d}px` : ''; e.style.opacity = Math.max(0, 1 - z.k * 12); } 
+    const inZ = z.o > 0 && t < zT - 1e-4, sh = $('#shot'); sh.style.zIndex = z.o > 0 ? 30 : 1;
+    if (inZ) { const q = s * Z, hx = nx + hole.cx * q, hy = ny + hole.cy * q, hw = hole.hw * q * Math.min(1, z.o), hh = hole.hh * q * z.o; sh.style.clipPath = `inset(${hy - hh}px ${W - hx - hw}px ${1920 - hy - hh}px ${hx - hw}px round ${hw}px)`; } else sh.style.clipPath = 'none';
+    pl.style.visibility = t >= zT - 1e-4 || t < t0 - f(3) ? 'hidden' : 'visible'; $('#tower').style.visibility = t >= tGrow + f(18) || t < t0 - f(6) ? 'hidden' : 'visible';
+  });
+  tl.set('#front', { autoAlpha: 0 }, tGrow + f(18));
+
+  /* ---- 4 the flip. We come out of the zero still moving forward ---- */
+  tl.set('#cam', { scale: 1.0, x: 0, y: 0 }, zT - zD - f(4)).to('#cam', { scale: 1.16, duration: zD, ease: 'power2.in' }, zT - zD).to('#cam', { scale: 1.38, duration: f(26), ease: 'expo.out' }, zT);
+  tl.fromTo('#move', { scale: 1 }, { scale: 1.06, duration: A.price - zT + zD + f(4), ease: 'none', immediateRender: false }, zT - zD - f(4)).set('#shot', { autoAlpha: 0 }, tGrow + f(17)).set('#shot', { autoAlpha: 1 }, zT - zD - f(1));
+  const nK = C.turn.strike.split(' ').length; pop(S['#c3'].slice(0, -nK), A.stop); slam('#c3 .key', A.stop + f(12), 1.7);
+  tl.fromTo(st, { scaleX: 0 }, { scaleX: 1, duration: f(8), ease: 'rs.snap' }, A.strike + f(3)); tl.to('#c3', { rotation: -2.5, duration: f(9), ease: 'rs.over' }, A.strike + f(6));
+  tl.to('#c3', { y: 190, autoAlpha: 0, duration: f(7), ease: 'rs.exit' }, A.price - f(5));
+  cut(A.price, { scale: 1.2, y: 30 }, { scale: 1.07, y: 26 }, 'rs.enter', 20); pop(S['#l3'], A.price, { y: -54 });
+  tl.set(g.c, { autoAlpha: 0 }, 0).set(g.c, { autoAlpha: 1 }, A.result - f(7));
+  tl.fromTo(g.c, { y: 760 }, { y: 0, duration: f(15), ease: 'rs.over', immediateRender: false }, A.result - f(7)).fromTo(g.c, { scaleY: 1.3 }, { scaleY: 1, duration: f(20), ease: 'rs.overBig', transformOrigin: '50% 100%', immediateRender: false }, A.result - f(6));
+
+  /* ---- 5 proof. The card pushes the headline out of the top; ten hours close up into one price ---- */
+  const cIn = A.card; tl.to(g.c, { y: -900, duration: f(10), ease: 'rs.exit' }, cIn - f(5)); away(S['#l3'], cIn - f(7), { y: -260, d: 9 });
+  tl.to('#cam', { y: -96, scale: 1.14, duration: f(24), ease: 'rs.push' }, cIn - f(4)); tl.fromTo('#move', { scale: 1.0 }, { scale: 1.085, duration: D - A.price - f(17), ease: 'none', immediateRender: false }, A.price).to('#move', { scale: 1, duration: f(16), ease: 'rs.push' }, D - f(17));
+  tl.fromTo('#g3', { y: 22 }, { y: -8, duration: A.card - A.result + f(7), ease: 'none', immediateRender: false }, A.result - f(7));   // the word keeps rising behind him while you read it
+  tl.set('#card', { autoAlpha: 0 }, 0).set('#card', { autoAlpha: 1 }, cIn - f(3));
+  tl.fromTo('#card', { y: 1150 }, { y: 0, duration: f(18), ease: 'rs.over', immediateRender: false }, cIn - f(3)).fromTo('#card', { x: 260 }, { x: 0, duration: f(22), ease: 'rs.enterSoft', immediateRender: false }, cIn - f(3)).fromTo('#card', { rotation: 15 }, { rotation: -2.5, duration: f(26), ease: 'rs.over', immediateRender: false }, cIn - f(3));
+  tl.fromTo('#r1s', { scaleX: 0 }, { scaleX: 1, duration: f(9), ease: 'rs.snap' }, cIn + f(12)); tl.to('#r1', { opacity: .42, duration: f(8), ease: 'none' }, cIn + f(16));
+  tl.fromTo('#bar i', { scaleY: 0 }, { scaleY: 1, duration: f(12), ease: 'rs.over', stagger: RS.stag(f(13), .8) }, A.one - f(4)); tl.fromTo('#bar i', { scaleX: .84 }, { scaleX: 1.01, duration: f(9), ease: 'rs.snap', stagger: RS.stag(f(4), 1, 'center') }, A.paid - f(3));
+  tl.fromTo('#r2 span', { x: -560 }, { x: 0, duration: f(18), ease: 'rs.land' }, A.one); tl.fromTo('#r2 b', { x: 520 }, { x: 0, duration: f(15), ease: 'rs.over' }, A.paid - f(5)).fromTo('#r2 b', { skewX: -16 }, { skewX: 0, duration: f(19), ease: 'rs.overBig' }, A.paid - f(5));
+  tl.to('#card', { rotation: .5, duration: f(26), ease: 'rs.swing' }, A.paid + f(3));
+  /* ---- out: FASTER comes back from the left, knocks the card away and runs into frame 0 ---- */
+  tl.to('#card .h, #r1, #r1s, #r2', { opacity: 0, duration: f(5), ease: 'none' }, D - f(18));   // the small print goes before the card does: lines of type dragged across the frame strobe
+  pop(S['#l4'], A.loop - f(2)); tl.to('#card', { x: -40, rotation: -3.5, duration: f(6), ease: 'power2.out' }, D - f(22)).to('#card', { x: 1250, rotation: 17, duration: f(13), ease: 'power2.in' }, D - f(16));
+  tl.to('#cam', { scale: 1.06, y: 24, duration: f(16), ease: 'rs.push' }, D - f(17));
+  // one power4.out of 38 frames, cut by the loop seam: 18 f here, the last 20 f are the opening move, so speed matches exactly
+  tl.fromTo(g.a, { x: -1500, skewX: -26 }, { x: V0, skewX: -13, duration: f(18), ease: u => (1 - Math.pow(1 - u * 18 / 38, 5)) / (1 - Math.pow(20 / 38, 5)), immediateRender: false }, D - f(18)); tl.to(S['#l4'], { y: 0, autoAlpha: 0, duration: f(2), ease: 'none' }, D - f(2));
+
+  /* ---- placeholder speaker: nods on the stressed words. Removed when CONTENT.video is set ---- */
+  if (!C.video) { const hits = [[.1, 2], [A.less, 5], [A.hours, 3], [A.two, 4], [tHit, 3], [A.stop + f(12), 4], [A.strike, -3], [A.result, 4.5], [A.one, 3], [A.paid, 4], [A.loop, -2]], hd = $('#headG'), bd = $('#bodyG'), mic = $('#mic');
+    RS.onFrame(t => { const w = k => Math.sin(2 * Math.PI * k * t / D); let n = 0; for (const [h, a] of hits) { const u = t - h + .06; if (u > 0 && u < 1.1) n += a * Math.exp(-5 * u) * Math.sin(13 * u) * 1.7; }
+      hd.style.transform = `translate(${4 * w(9) + 3 * w(4)}px,${n * 4.2 + 2.5 * w(14)}px) rotate(${1.6 * w(5) + .9 * w(11) + n * .25}deg)`; bd.style.transform = `translate(${3 * w(3)}px,${n * 1.3}px) scale(${1 + .004 * w(4)})`; mic.style.transform = `translate(${1.5 * w(3)}px,${n * .5}px)`; }); }
+  RS.vignette({ amount: .3, parent: $('#shot') }); RS.grain({ amount: .05 });
+
+  /* ---- sound ---- */
+  RS.sfx(f(2), 'whoosh', { gain: -14 }); RS.sfx(A.less + f(1), 'impact', { gain: -6 }); RS.sfx(A.logo, 'whoosh', { gain: -14 }); blk.forEach((_, i) => { if (i % 2 === 0 || i === N - 1) RS.sfx(landAt(i), 'tick', { gain: -14 + i * .5 }); }); RS.sfx(A.hours, 'pop', { gain: -12 });
+  RS.sfx(A.two, 'snap', { gain: -8 }); RS.sfx(tHit, 'boom', { gain: -6 }); RS.sfx(tGrow + f(7), 'swish', { gain: -12 }); RS.sfx(A.client, 'pop', { gain: -14 }); RS.sfx(zT, 'whoosh-slow', { gain: -8 }); RS.sfx(A.strike + f(7), 'marker', { gain: -12 });
+  RS.sfx(A.result, 'impact-soft', { gain: -7 }); RS.sfx(cIn + f(3), 'paper', { gain: -10 }); RS.sfx(cIn + f(16), 'marker', { gain: -14 }); RS.sfx(A.paid, 'ding', { gain: -11 }); RS.sfx(D - f(4), 'whoosh', { gain: -12 });
+  RS.music({ bed: 'boombap', gain: -20 });
+
+  /* biggest enclosed hole of the number (0, 6, 8, 9...), in px of a 300px font. No hole: a slit in the middle. */
+  function counter(el) { const sp = [...el.children], mark = document.createElement('i'); mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; el.append(mark); const bl = mark.offsetTop, n = 300, c = document.createElement('canvas'); c.width = 400; c.height = 460; const x = c.getContext('2d', { willReadFrequently: true }); let best = null;
+    for (const s of [...sp].reverse()) { x.clearRect(0, 0, 400, 460); x.font = `400 ${n}px Anton`; x.fillText(s.textContent, 60, 360); const a = x.getImageData(0, 0, 400, 460).data, seen = new Uint8Array(400 * 460), fill = i0 => { const q = [i0]; let e = false, x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0, m = 0; seen[i0] = 1; while (q.length) { const i = q.pop(), X = i % 400, Y = i / 400 | 0; m++; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); if (!X || !Y || X > 398 || Y > 458) { e = true; continue; } for (const j of [i - 1, i + 1, i - 400, i + 400]) if (!seen[j] && a[j * 4 + 3] < 100) { seen[j] = 1; q.push(j); } } return { e, x0, y0, x1, y1, m }; }; fill(0);
+      for (let i = 0; i < seen.length; i++) if (!seen[i] && a[i * 4 + 3] < 100) { const h = fill(i); if (!h.e && h.m > 300) { best = { i: sp.indexOf(s), cx: s.offsetLeft + (h.x0 + h.x1) / 2 - 60, cy: bl + (h.y0 + h.y1) / 2 - 360, hw: (h.x1 - h.x0) / 2 + .5, hh: (h.y1 - h.y0) / 2 + .5 }; break; } } if (best) break; }
+    mark.remove(); best ||= { i: sp.length - 1, cx: el.offsetWidth / 2, cy: 150, hw: 4, hh: 60 }; best.full = Math.max(700 / best.hw, 1000 / best.hh); return best; }
+});
+</script></body></html>
