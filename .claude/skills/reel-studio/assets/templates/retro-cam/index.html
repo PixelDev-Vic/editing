@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Retro camcorder</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:#000;color:#f4f2ea;font-family:VT323;text-transform:uppercase}
+.lay{position:absolute;inset:0;overflow:hidden}
+#src{position:absolute;left:0;top:0;width:360px;height:640px;opacity:0;z-index:0}#src>*{position:absolute;width:360px;height:640px;object-fit:cover}
+#tape{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:1}
+.card{position:absolute;left:84px;right:96px;z-index:3;transform-origin:0 50%}
+.card div{white-space:nowrap;line-height:.84;letter-spacing:-.01em;-webkit-text-stroke:3px #f4f2ea;text-shadow:6px 0 0 #0a0a10,-6px 0 0 #0a0a10,0 6px 0 #0a0a10,0 -6px 0 #0a0a10,5px 5px 0 #0a0a10,-5px 5px 0 #0a0a10,5px -5px 0 #0a0a10,-5px -5px 0 #0a0a10,9px 11px 0 #0a0a10,-10px 0 0 rgba(0,190,255,.5),13px 0 0 rgba(255,40,70,.5)}
+.osd{position:absolute;z-index:5;font-size:66px;line-height:1;white-space:nowrap;-webkit-text-stroke:1.4px #f4f2ea;text-shadow:4px 4px 0 #0a0a10}
+#dot{display:inline-block;width:38px;height:38px;border-radius:50%;background:#ff3b2f;margin-right:18px;vertical-align:-2px;box-shadow:4px 4px 0 #0a0a10}
+#zoom{position:absolute;z-index:5;left:84px;top:352px;width:520px;height:66px;font-size:66px;line-height:66px;-webkit-text-stroke:1.4px #f4f2ea;text-shadow:4px 4px 0 #0a0a10}
+#zoom i{position:absolute;left:52px;right:52px;top:29px;height:8px;background:#f4f2ea;box-shadow:4px 4px 0 #0a0a10}#zoom b{position:absolute;left:52px;top:10px;width:26px;height:46px;background:#f4f2ea;box-shadow:4px 4px 0 #0a0a10}#zoom u{position:absolute;right:0;top:0;text-decoration:none}
+#leak{position:absolute;left:-360px;top:-300px;width:1800px;height:1500px;z-index:4;mix-blend-mode:screen;opacity:0;background:radial-gradient(ellipse 60% 38% at 42% 50%,rgba(255,196,92,.95),color-mix(in srgb,var(--l,#ff6e18) 62%,transparent) 38%,rgba(200,30,20,.26) 66%,transparent 78%)}
+#lines{position:absolute;inset:0;z-index:6;background:repeating-linear-gradient(0deg,rgba(0,0,10,.17) 0 2px,transparent 2px 6px)}
+#tube{position:absolute;inset:0;z-index:7;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(0,0,8,.5) 118%)}
+</style></head><body>
+<div id="root" data-composition-id="retro-cam" data-start="0" data-duration="9.3333" data-width="1080" data-height="1920" data-fps="30" data-bpm="90">
+  <div id="src" data-xray-ignore></div>
+  <canvas id="tape" width="360" height="640"></canvas>
+  <div id="cards"></div>
+  <div id="leak"></div>
+  <div class="osd" id="play" style="left:84px;top:276px"></div><div class="osd" id="tc" style="right:192px;top:276px">0:00:00</div>
+  <div class="osd" id="date" style="left:84px;top:1396px"></div>
+  <div id="zoom"><span>W</span><i></i><b></b><u>T</u></div>
+  <div id="lines"></div><div id="tube"></div>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+/* ============ EDIT HERE ============ */
+const CONTENT = {
+  // 2-5 shots. src = video or photo, any size (vertical or cropped to fit). `from` = where in the clip to start, in seconds. `beats` = how long it stays (90 bpm: 1 beat = 0.67 s)
+  // zoom: [start, end] is the camcorder's own zoom. text: 1-3 short lines. `then` (optional) replaces the text halfway.
+  shots: [
+    { src: 'assets/clip-1.mp4', from: 0,   beats: 4, date: 'May 18 1997', text: ['My lolo', 'filmed', 'everything'], at: 800,  zoom: [1.06, 1.22] },
+    { src: 'assets/clip-2.mp4', from: 0,   beats: 3, date: 'Dec 02 1999', text: ['Every', 'birthday'],               at: 960, zoom: [1.3, 1.04] },
+    { src: 'assets/clip-3.mp4', from: 0,   beats: 7, date: 'Apr 07 2001', text: ['He is only', 'in this one'],       at: 470,  zoom: [1.0, 1.5], focus: [.5, .40],
+      then: ['Film him', 'back'] },
+  ],
+  mode: 'Play', light: '#ff8a2a',          // 'Play' (found tape) or 'Rec' (live camera, red dot)
+  wear: 1,                                 // tape damage: 0 clean DV, 1 loved tape, 2 left in a hot car
+};
+/* =================================== */
+const { f } = RS, C = CONTENT, $ = s => document.querySelector(s), B = n => RS.beat(n);
+const isVid = s => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(s);
+/* sources must exist before the renderer looks for <video>, so they are built right away */
+{ let t = 0; C.shots.forEach((s, i) => { const d = s.beats * 60 / 90; $('#src').insertAdjacentHTML('beforeend', isVid(s.src) ? `<video id="c${i}" src="${s.src}" data-start="${Math.max(0, t - .5).toFixed(3)}" data-duration="${(d + .6 + (t ? .5 : 0)).toFixed(3)}" data-media-start="${(s.from || 0) + (i ? 0 : .7)}" muted playsinline preload="auto"></video>` : `<img id="c${i}" src="${s.src}">`); t += d; });
+  if (isVid(C.shots[0].src)) $('#src').insertAdjacentHTML('beforeend', `<video id="cL" src="${C.shots[0].src}" data-start="${(t - .7).toFixed(3)}" data-duration=".8" data-media-start="${C.shots[0].from || 0}" muted preload="auto"></video>`); }
+
+RS.ready(tl => {
+  const D = RS.duration, n = C.shots.length, starts = []; let acc = 0; C.shots.forEach(s => { starts.push(acc); acc += s.beats; }); const SEAM = f(11), cuts = C.shots.map((_, i) => i < n - 1 ? B(starts[i + 1]) : D - SEAM);   // the last pull lands across the loop point, so frame 0 is already moving and already readable
+  /* ---- titles are recorded on the tape, so they roll with the picture. The readout belongs to the player and stays put ---- */
+  const cards = [], mk = (i, lines, at, a, b) => { const c = document.createElement('div'); c.className = 'card'; c.style.top = at + 'px'; c.innerHTML = lines.map(l => `<div><span>${l}</span></div>`).join(''); $('#cards').append(c); const size = Math.min(...[...c.children].map(d => { d.style.fontSize = '100px'; return 100 * 752 / d.firstChild.getBoundingClientRect().width; }), 218); [...c.children].forEach(d => d.style.fontSize = size + 'px'); cards.push({ c, shot: i, a, b, lines: [...c.children] }); return cards.at(-1); };
+  C.shots.forEach((s, i) => { const a = B(starts[i]), b = cuts[i], mid = a + (b - a) * .55; mk(i, s.text, s.at, a, s.then ? mid : b); if (s.then) mk(i, s.then, s.at, mid, b); }); mk(0, C.shots[0].text, C.shots[0].at, D, D + 1);
+  $('#play').innerHTML = /rec/i.test(C.mode) ? '<span id="dot"></span>Rec' : 'Play &#9654;&#xFE0E;'; $('#leak').style.setProperty('--l', C.light);
+  /* ---- vertical hold: the picture is a strip of tape. R counts frames of tape pulled past the gate; every cut is one pull at full speed ---- */
+  const S = { R: 0, z: 0, tr: 0, lum: 0 }; const pull = (i, at, out, inn) => { tl.fromTo(S, { R: i }, { R: i - .035, duration: f(5), ease: 'rs.easy', immediateRender: false }, at - f(out + 5)).fromTo(S, { R: i - .035 }, { R: i + .5, duration: f(out), ease: 'power2.in', immediateRender: false }, at - f(out)).fromTo(S, { R: i + .5 }, { R: i + 1, duration: f(inn), ease: 'rs.over', immediateRender: false }, at); };
+  cuts.forEach((c, i) => { if (i < n - 1) pull(i, c, 8, 20); }); const L = cuts[n - 1]; tl.fromTo(S, { R: n - 1 }, { R: n - 1.04, duration: f(7), ease: 'rs.easy', immediateRender: false }, L - f(15)).fromTo(S, { R: n - 1.04 }, { R: n - .5, duration: f(8), ease: 'power2.in', immediateRender: false }, L - f(8));
+  /* the camcorder's own zoom: the rocker on screen moves first, the lens follows 3 f later */
+  const zs = C.shots.map((s, i) => { const o = { z: s.zoom?.[0] ?? 1 }, a = B(starts[i]), d = cuts[i] - a, [z0, z1] = s.zoom || [1, 1.08]; const late = i === n - 1 ? .30 : .18; tl.fromTo(o, { z: z0 }, { z: z0 + (z1 - z0) * .18, duration: d * late + f(4), ease: 'sine.in', immediateRender: i === 0 }, a).to(o, { z: z1 - (z1 - z0) * .10, duration: d * .38, ease: 'rs.land' }, a + d * late + f(4)).to(o, { z: z1, duration: d * (.62 - late) - f(4) + .3, ease: 'none' }, a + d * (late + .38) + f(4)); return o; });
+  /* the operator: one small re-frame after another (sideways, tilt, up or down), each starting at about 40% of the one before. Hands, not noise */
+  const op = { x: 0, y: 0, r: 0 }, hand = RS.rng(4), last = { x: 0, y: 0, r: 0 }; { const seq = ['x', 'y', 'r'], es = ['rs.land', 'rs.easy', 'rs.move', 'rs.land', 'rs.enterSoft']; let at = f(3), j = 0; while (at < L - f(8)) { const k = seq[j % 3], d = f(hand.int(27, 36)), home = at > L - f(50), amp = { x: 11, y: 12, r: .022 }[k], to = home ? 0 : -Math.sign(last[k] || hand.sign()) * amp * hand.range(.55, 1); tl.fromTo(op, { [k]: last[k] }, { [k]: to, duration: d, ease: es[j % es.length], immediateRender: false }, at); last[k] = to; at += d * hand.range(.34, .44); j++; } }
+  /* light leaks: each one is pulled through with the tape, same direction, a little faster than the picture */
+  const leak = t => { let best = null; [-SEAM, ...cuts].forEach((c, i) => { const u = (t - c + f(11)) / f(34); if (u >= 0 && u <= 1) best = [u, i % cuts.length]; }); const e = $('#leak'); if (!best) { e.style.opacity = 0; return; } const [u, i] = best, k = i % 2, m = 1 - Math.pow(1 - u, 1.7); e.style.opacity = (Math.min(1, u / .22) * Math.min(1, (1 - u) / .5) * .9).toFixed(3); e.style.transform = `translate(${(k ? 300 : -160) + 120 * u}px,${1500 - 2900 * m}px) rotate(${k ? -18 : 12}deg)`; };
+  /* title lines: written by the titler in steps, line two starts while line one is still writing */
+  cards.forEach((q, j) => { const split = q.lines.map(l => RS.split(l.firstChild, { by: 'char' })); if (q.a >= D) { split.at(-1).forEach((x, i) => gsap.set(x, { opacity: i < 4 ? 1 : 0 })); gsap.set(q.lines, { x: 0 }); return; } if (q.a === 0) { split.slice(0, -1).flat().forEach(x => gsap.set(x, { opacity: 1 })); split.at(-1).slice(0, 4).forEach(x => gsap.set(x, { opacity: 1 })); tl.fromTo(split.at(-1).slice(4), { opacity: 0 }, { opacity: 1, duration: .001, stagger: f(2), ease: 'none' }, f(2)); } else { let at = q.a + f(2); split.forEach((cs, k) => { tl.fromTo(cs, { opacity: 0 }, { opacity: 1, duration: .001, stagger: f(1.5), ease: 'none', immediateRender: true }, at); at += f(cs.length * 1.05); }); }
+    const swap = cards.some(o => o.shot === q.shot && o.a === q.b); if (swap) tl.to(split.flat().reverse(), { opacity: 0, duration: .001, stagger: f(.6), ease: 'none' }, q.b - f(split.flat().length * .6 + 1)); if (q.a) tl.fromTo(q.lines, { x: -26 }, { x: 0, duration: f(26), ease: 'rs.land', stagger: f(5), immediateRender: false }, q.a + f(1)); tl.fromTo(q.c, { scale: 1 }, { scale: 1.045, duration: q.b - q.a + .2, ease: 'none', immediateRender: false }, q.a); });
+  tl.fromTo('#play', { opacity: 1 }, { opacity: 1, duration: .1 }, 0);
+
+  /* ---- the tape itself ---- */
+  const W = 360, H = 640, GAP = 46, cv = $('#tape'), x = cv.getContext('2d'); const buf = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }; const A = buf(), ax = A.getContext('2d'), M = buf(), mx = M.getContext('2d'), O = document.createElement('canvas'), ox = O.getContext('2d'), Z = buf(), sx = Z.getContext('2d'), K = document.createElement('canvas'); K.width = 40; K.height = 320; O.width = O.height = 4; const kx = K.getContext('2d');
+  const nz = document.createElement('canvas'); nz.width = 420; nz.height = 700; { const q = nz.getContext('2d'), im = q.createImageData(420, 700), r = RS.rng(9); let v = 128; for (let i = 0; i < im.data.length; i += 4) { v = v * .45 + (r() * 255) * .55; const u = 128 + (v - 128) * 1.5, h = (r() - .5) * 46; im.data[i] = u + h; im.data[i + 1] = u - h * .4; im.data[i + 2] = u - h; im.data[i + 3] = 255; } q.putImageData(im, 0, 0); }
+  const look = (i, t) => { const el = (i === n ? $('#cL') || $('#c0') : document.getElementById('c' + i)); const s = C.shots[i % n]; ax.fillStyle = '#0b0b12'; ax.fillRect(0, 0, W, H); const iw = el?.videoWidth || el?.naturalWidth, ih = el?.videoHeight || el?.naturalHeight; if (!iw) return; const z = (i === n ? s.zoom?.[0] || 1 : zs[i].z) * 1.07, k = Math.max(W / iw, H / ih) * z, [fx, fy] = s.focus || [.5, .45]; const hx = op.x + RS.wander(t * 1.2, 5 + i) * 1.5, hy = op.y + RS.wander(t * 1.0, 25 + i) * 2; ax.imageSmoothingQuality = 'high';
+    const w = iw * k, h = ih * k, px = Math.min(0, Math.max(W - w, W / 2 - fx * w + (fx - .5) * W / z + hx)), py = Math.min(0, Math.max(H - h, H / 2 - fy * h + (fy - .5) * H / z + hy)); ax.save(); ax.translate(W / 2, H / 2); ax.rotate(op.r); ax.translate(-W / 2, -H / 2); ax.drawImage(el, px, py, w, h); ax.restore();
+    // VHS stores colour at a tenth of the sharpness of light: blur and shift only the colour, keep the luminance
+    kx.globalCompositeOperation = 'copy'; kx.filter = 'none'; kx.drawImage(A, 0, 0, 40, 320); mx.globalCompositeOperation = 'copy'; mx.filter = 'saturate(1.28)'; mx.drawImage(K, 5 * C.wear + 1, 1, W, H); mx.filter = 'none'; mx.globalCompositeOperation = 'luminosity'; mx.drawImage(A, 0, 0); mx.globalCompositeOperation = 'soft-light'; mx.fillStyle = 'rgba(255,214,170,.20)'; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'lighten'; mx.fillStyle = '#15121d'; mx.fillRect(0, 0, W, H); mx.globalCompositeOperation = 'source-over'; };
+  const vel = t => { const g = u => { let R = 0; cuts.forEach((c, i) => { const d = (u - c) * 30; R += Math.exp(-d * d / (d < 0 ? 26 : 50)); }); const e = (u + SEAM) * 30; return R + Math.exp(-e * e / 50); }; return Math.min(1, g(t)); };
+  const land = gsap.parseEase('rs.over'), pos = t => t < f(20) - SEAM ? -.5 + .5 * land((t + SEAM) / f(20)) : t >= L ? n - .5 + .5 * land((t - L) / f(20)) : S.R;
+  const draw = (t, fr) => { const q = pos(t), i0 = Math.floor(q), fracR = q - i0, v = vel(t), wr = C.wear; x.fillStyle = '#050508'; x.fillRect(0, 0, W, H); const P = H + GAP;
+    const idx = k => k < 0 ? -1 : Math.min(n, k); for (const k of [i0, i0 + 1]) { const top = (k - q) * P; if (top > H || top < -H) continue; const j = k < 0 ? n - 1 : idx(k); if (k < 0) { mx.globalCompositeOperation = 'source-over'; mx.fillStyle = '#1a141a'; mx.fillRect(0, 0, W, H); } else look(j, t); const bl = 170 * Math.pow(v, 1.1); if (bl > 5) { const hh = Math.max(6, Math.round(H / (bl * .5))); sx.globalCompositeOperation = 'copy'; sx.imageSmoothingQuality = 'high'; sx.drawImage(M, 0, 0, W, H, 0, 0, W, hh); mx.globalCompositeOperation = 'copy'; mx.drawImage(Z, 0, 0, W, hh, 0, 0, W, H); mx.globalCompositeOperation = 'source-over'; }   // vertical motion blur, as long as the travel: a sharp picture rolling this fast would strobe
+      for (let y = 0; y < H; y += 4) { const Y = y + top; if (Y < -4 || Y > H) continue; const band = ((t * 46 + 300) % 900) - 120, near = Math.exp(-Math.pow((Y - band) / 15, 2)); let dx = wr * (.7 * Math.sin(Y * .045 + t * 5.1) + .5 * RS.wander(Y * .09 + t * 11, 3) + near * (5 * RS.wander(Y * .5 + fr * .7, 7) + 3)); dx += v * (14 * Math.sin(Y * .012 - t * 9) + 4 * RS.wander(Y * .22 + fr * .9, 13)); if (Y > H - 13) dx += wr * (7 + (Y - H + 13) * 1.9 + 4 * RS.wander(fr * .6, 2)); x.drawImage(M, 0, y, W, 4, dx, Y, W, 4.4); if (dx > 0) x.drawImage(M, 0, y, 1, 4, 0, Y, dx, 4.4); } }
+    if (v > .05) { ox.globalCompositeOperation = 'copy'; ox.imageSmoothingQuality = 'high'; ox.drawImage(K, 0, 0, 4, 4); x.globalAlpha = .55 * v; x.drawImage(O, 1, 1, 2, 2, -W, -H, W * 3, H * 3); x.globalAlpha = 1; }      // the signal washes out while it slips, which also keeps the roll from strobing
+    const r = RS.rng(900 + fr); // noise, tracking sparkle and dropouts: new every frame, always small
+    x.globalCompositeOperation = 'overlay'; x.globalAlpha = .26 + .24 * v; x.drawImage(nz, r.int(0, 59), r.int(0, 59), W, H, 0, 0, W, H); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+    const streak = (Y, a) => { x.fillStyle = `rgba(238,240,255,${a})`; const u0 = r.int(-40, W), sw = r.int(8, 90); x.fillRect(u0, Y, sw, 1); x.fillStyle = `rgba(20,16,40,${a * .8})`; x.fillRect(u0 + sw, Y, sw * .3, 1); }; const band = ((t * 46 + 300) % 900) - 120; for (let i = 0; i < 4 * wr; i++) streak(Math.round(band + r.range(-9, 9)), r.range(.15, .5)); for (let i = 0; i < 16 * v; i++) streak(Math.round(((1 - fracR) * P - GAP / 2 + r.range(-40, 40) + P) % P), r.range(.3, .8)); if (r() < .25 * wr) streak(r.int(20, H - 40), .5); for (let i = 0; i < 5 * wr; i++) streak(H - r.int(1, 12), r.range(.2, .6));
+    leak(t);
+    // titles ride the same strip; the readout only shivers when the head is under load
+    cards.forEach(c => { const k = c.a >= D ? n : c.shot, top = (k - q) * P * 3; const on = c.a >= D ? q > n - .95 : t >= c.a - f(8) && t < c.b + (c.b === cuts[c.shot] ? f(20) : 0) && Math.abs(top) < 2100; c.c.style.visibility = on ? 'visible' : 'hidden'; c.c.style.translate = `${(RS.wander(t * 9, 4) * 1.4 * wr + v * 16 * Math.sin(t * 40)).toFixed(2)}px ${top.toFixed(2)}px`; c.c.style.opacity = (1 - .62 * v).toFixed(3); c.c.style.rotate = `${(v * .5 * Math.sin(t * 31)).toFixed(3)}deg`; });
+    const T = t + 754, p2 = z => String(Math.floor(z)).padStart(2, '0'); $('#tc').textContent = `0:${p2(T / 60 % 60)}:${p2(T % 60)}`; const jit = v * 7; ['#play', '#tc', '#date', '#zoom'].forEach((s, i) => { $(s).style.translate = `${(RS.wander(fr * .8, 40 + i) * jit).toFixed(2)}px ${(RS.wander(t * 1.3, 50) * 1.2).toFixed(2)}px`; }); const dot = $('#dot'); if (dot) dot.style.opacity = t % 1.3334 < .8 ? 1 : 0;
+    const cur = Math.min(n - 1, Math.max(0, Math.round(q))), sh = C.shots[q > n - .5 ? 0 : cur]; $('#date').textContent = sh.date; const z = zs[cur].z; $('#zoom b').style.translate = `${((z - 1) / .55 * 390).toFixed(1)}px 0`; };
+  RS.onFrame(draw); const seek0 = window.__rsSeek;                                          // the renderer swaps video frames in after the hooks ran: draw once more when they are there
+  window.__rsSeek = async t => { if (!window.__rsVideo) await Promise.all([...document.querySelectorAll('#src video')].map(v => { const u = t - +v.dataset.start; if (u < -.05 || u > +v.dataset.duration) return; const w = +v.dataset.mediaStart + Math.max(0, u); if (Math.abs(v.currentTime - w) < .02 || v.readyState < 1) return; v.currentTime = Math.min(w, (v.duration || 99) - .04); return new Promise(r => { v.onseeked = r; setTimeout(r, 300); }); })); await seek0(t); draw(t, Math.floor(t * RS.fps + 1e-4)); };
+  RS.grain({ amount: .07, fps: 30, blend: 'overlay' });
+  RS.music({ bed: 'lofi', gain: -12 }); RS.sfx(0, 'crackle', { gain: -24, dur: 9 }); cuts.forEach((c, i) => { RS.sfx(c, 'whoosh-slow', { gain: -12 }); if (i < n - 1) { RS.sfx(c + f(1), 'switch', { gain: -8 }); RS.sfx(c + f(4), 'glitch', { gain: -22 }); } }); const th = cards.find(q => q.shot === n - 1 && q.a > B(starts[n - 1])); if (th) RS.sfx(th.a + f(1), 'typewriter', { gain: -16, dur: .6 }); RS.sfx(B(starts[n - 1]) + f(4), 'sub', { gain: -12 });
+});
+</script></body></html>

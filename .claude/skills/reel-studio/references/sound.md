@@ -40,7 +40,7 @@ Write the cue beside its keyframe: `RS.sfx(time, 'pop', {gain:-10})`. `time` is 
 - **Start on the cue**: `tick`, `typewriter`, `crackle`.
 - `chime`, `success`, `coin`, `cash` and `paper` have a short pickup, so they begin 70-200 ms before the cue and arrive on it.
 
-Options: `gain` dB, `pan` -1..1 or `[from, to]` to follow the element, `pitch` in semitones, `dur` seconds, `align: 'start'|'peak'|'end'` to override. Repeats of the same name are varied automatically. Ding, chime, coin, blip, success and notify are tuned to the generated bed's key unless you set `pitch`; over a music file, set `pitch` yourself.
+Options: `gain` dB, `pan` -1..1 or `[from, to]` to follow the element, `pitch` in semitones, `dur` seconds, `align: 'start'|'peak'|'end'` to override. `duck:false` on a big hit keeps the music up under it. Repeats of the same name are varied automatically. Ding, chime, coin, blip, success and notify are tuned to the generated bed's key unless you set `pitch`; over a music file, set `pitch` yourself.
 
 Accuracy (measured): 37 of 40 sounds land within 7 ms. The others: `whoosh` up to 18 ms (its peak is broad), `crackle` and `tape-stop` have no sharp edge. In a rendered MP4 the six cues checked were within 8 ms. One frame at 30 fps is 33 ms.
 

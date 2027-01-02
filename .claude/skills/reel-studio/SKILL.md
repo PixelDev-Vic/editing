@@ -20,6 +20,7 @@ Talk to the user in plain words and in their language (English, Tagalog or Tagli
 | The user wants | Do |
 |---|---|
 | A graphic or animated video (from words, an idea, a product, photos) | The build loop below |
+| A voice-over, script or story turned into a film | `references/story.md` first: the words, the one idea, the style the story asks for. Then the build loop |
 | Their own footage edited | `references/footage.md` with `scripts/edit.mjs`, then the build loop for graphics on top |
 | Captions | `references/captions.md` with `scripts/captions.mjs` |
 | A carousel, post, cover or thumbnail | `references/design.md` with `scripts/carousel.mjs` |
@@ -56,6 +57,8 @@ Fix every FAIL, understand every WARN, and open `review/motion-xray.png`.
 node SKILL/scripts/render.mjs <folder> --draft --out draft.mp4
 node SKILL/scripts/critic.mjs draft.mp4 --comp <folder> --loop
 ```
+If the piece has a camera, depth, layers or texture, also run `node SKILL/scripts/flicker.mjs draft.mp4 --out flicker.jpg`. It finds z-fighting, popping and shimmer, which still frames never show.
+
 Then **open the images** in the order the critic prints. Follow `references/self-critique.md`: three worst moments first, each with a time and an exact fix. Fix, render only the part that changed (`--from 2 --to 4`), and compare with the previous version. Two or three rounds is normal. Stop when it passes and scores 80+, or when two rounds in a row stop helping.
 
 **8. Final and hand over.**
@@ -98,6 +101,7 @@ Read what the job needs, not everything.
 
 | File | When |
 |---|---|
+| `references/story.md` | a voice-over, script or story is the starting point |
 | `references/motion.md` | before animating anything |
 | `references/self-critique.md` | before reviewing anything, including other people's work |
 | `references/engine.md` | while building |

@@ -58,7 +58,7 @@ Any of these can be right when chosen on purpose. A tell is a default nobody cho
 |---|---|
 | Every element fades up 30 px | give each role its own entrance: mask, scale, wipe, draw, cut |
 | One ease, one duration, one even stagger | curves by job, lengths by size, uneven stagger |
-| A lands, stops, then B starts | B starts when A has covered 60-90% of its way |
+| A lands, stops, then B starts | B starts about 40% into A's time, while A is still clearly moving |
 | Scene fades out, empty frame, next fades in | push, match or morph on the fastest frame |
 | Everything drifting or bouncing | one thing leads, one carries the hold |
 | Slow zoom on every shot | push, hold, punch: vary it |
