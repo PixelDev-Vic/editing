@@ -1,0 +1,17 @@
+{
+  "handle": "@yourhandle",
+  "series": "Edit notes",
+  "slides": [
+    { "type": "cover", "kicker": "For anyone who cuts video", "title": "7 editing mistakes that *kill* your Reels", "sub": "Number 3 takes two minutes to fix", "image": { "src": "props/phone-cut.webp", "cutout": true, "alt": "Phone on a small tripod" } },
+    { "type": "statement", "n": 1, "title": "You open with *hello*", "body": "Logos, greetings and slow fades use up the second that decides everything. Open on the result, the question or the thing going wrong." },
+    { "type": "comparison", "n": 2, "title": "Your captions hide behind *buttons*", "left": { "label": "Covered", "items": ["Bottom fifth of the frame", "Right edge, beside the likes", "The strip at the very top"] }, "right": { "label": "Clear", "items": ["Middle of the frame", "Left aligned, short lines", "Checked on a real phone"] } },
+    { "type": "number", "n": 3, "value": "20", "unit": "dB", "title": "Your music *fights* your voice", "body": "W3C's guideline for recorded speech keeps background sound at least 20 dB under the voice. To the ear, about four times quieter.", "source": "WCAG 2.2, criterion 1.4.7", "image": { "src": "props/mic-cut.webp", "cutout": true, "alt": "Microphone" } },
+    { "type": "steps", "n": 4, "title": "You cut when nothing *moves*", "items": ["Find the fastest frame of the action", "Cut there, not after it", "Start the next clip already moving"], "image": { "src": "props/scissors-cut.webp", "cutout": true, "alt": "Open scissors" } },
+    { "type": "image", "n": 5, "title": "Every shot is the same *size*", "body": "Move one size closer, or swing the camera at least 30 degrees. Smaller changes look like a mistake.", "caption": "Editors call it the 30 degree rule", "image": { "src": "props/phone-set.jpg", "alt": "Phone on a small tripod" } },
+    { "type": "quote", "quote": "If they notice the cut, it came *too early* or too late", "by": "Tape this above your desk" },
+    { "type": "statement", "n": 6, "title": "Every word gets an *effect*", "body": "Emphasis needs something quiet next to it. Pick one word per sentence, move that one, and let the rest sit still." },
+    { "type": "statement", "n": 7, "title": "You end with *goodbye*", "body": "Thumbs leave on the goodbye. Stop on your last useful word, or end on a line that leads back into your first frame." },
+    { "type": "list", "title": "Before you *export*", "items": ["Frame one makes sense on mute", "Captions clear of the buttons", "Music 20 dB under the voice", "Cuts land on movement", "Shot size changes at each cut", "One loud word per sentence", "The end leads back to the start"] },
+    { "type": "cta", "title": "Save this for your next *edit*", "body": "Then open your last Reel and check number 3 first.", "action": "Save" }
+  ]
+}

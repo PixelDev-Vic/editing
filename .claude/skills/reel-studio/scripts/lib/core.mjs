@@ -1,6 +1,7 @@
 // Shared helpers: browser lookup, local file server, page opening, ffmpeg calls.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http';
 import { spawn, execFileSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launchDirect } from './cdp.mjs';
 export const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const RS_DIR = path.join(SKILL, 'assets/rs');
 
@@ -9,18 +10,19 @@ export function args(argv = process.argv.slice(2), flags = []) { const o = { _: 
 function roots() { const r = [process.cwd() + '/', SKILL + '/']; let d = process.cwd(); for (let i = 0; i < 5; i++) { r.push(path.join(d, 'kit') + '/'); d = path.dirname(d); r.push(d + '/'); }
   try { r.push(path.join(execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['root', '-g'], { shell: process.platform === 'win32' }).toString().trim(), 'x')); } catch {} return [...new Set(r)]; }
 async function load(name) { try { return await import(name); } catch {} for (const r of roots()) { try { return await import(pathToFileURL(createRequire(r).resolve(name)).href); } catch {} } return null; }
-function chromePath() { const c = [process.env.CHROME_PATH, '/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+function chromePath() { const c = [process.env.CHROME_PATH, '/opt/pw-browsers/chromium', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome-stable', '/usr/bin/microsoft-edge', '/snap/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', '/Applications/Chromium.app/Contents/MacOS/Chromium',
     'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', path.join(os.homedir(), 'AppData/Local/Google/Chrome/Application/chrome.exe'), 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'];
   return c.find(p => p && fs.existsSync(p) && fs.statSync(p).isFile()); }
-const FLAGS = ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-lcd-text', '--hide-scrollbars', '--allow-file-access-from-files', '--enable-unsafe-swiftshader'];
+const FLAGS = ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-lcd-text', '--hide-scrollbars', '--disable-partial-raster', '--allow-file-access-from-files', '--enable-unsafe-swiftshader'];
 /* One tiny interface over Playwright or Puppeteer, whichever the machine has. */
-export async function launch() {
+export async function launch() { const exe = chromePath(); if (process.env.RS_BROWSER === 'direct') return launchDirect(exe, FLAGS, wrap);
   const pw = await load('playwright') || await load('playwright-core'); const chromium = pw?.chromium || pw?.default?.chromium;
-  if (chromium) { for (const o of [{}, { executablePath: chromePath() }]) { try { const b = await chromium.launch({ args: FLAGS, ...o }); return { close: () => b.close(), page: async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); const p = await c.newPage(); const cdp = await c.newCDPSession(p); return wrap(p, cdp, e => p.on('pageerror', e), e => p.on('console', m => m.type() === 'error' && e(m.text()))); } }; } catch (e) { var last = e; } } }
+  let last; if (chromium) { for (const o of [{}, { executablePath: chromePath() }]) { try { const b = await chromium.launch({ args: FLAGS, ...o }); return { close: () => b.close(), page: async (w, h) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); const p = await c.newPage(); const cdp = await c.newCDPSession(p); return wrap(p, cdp, e => p.on('pageerror', e), e => p.on('console', m => m.type() === 'error' && e(m.text()))); } }; } catch (e) { last = e; } } }
   const pm = await load('puppeteer') || await load('puppeteer-core'); const pp = pm?.default || pm;
   if (pp?.launch) { const o = { headless: true, args: [...FLAGS, '--no-sandbox'] }; let b; try { b = await pp.launch(o); } catch { b = await pp.launch({ ...o, executablePath: chromePath() }); }
     return { close: () => b.close(), page: async (w, h) => { const p = await b.newPage(); await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 }); const cdp = await p.createCDPSession(); return wrap(p, cdp, e => p.on('pageerror', e), e => p.on('console', m => m.type() === 'error' && e(m.text()))); } }; }
-  throw new Error('No browser automation found. In your project folder run: npm i playwright && npx playwright install chromium   (or: npm i puppeteer)' + (last ? '\n' + last.message : '')); }
+  if (exe) return launchDirect(exe, FLAGS, wrap);
+  throw new Error('No browser found. Install Google Chrome (or set CHROME_PATH to a Chrome, Edge or Chromium program file)' + (last ? '\n' + last.message : '')); }
 function wrap(p, cdp, onErr, onLog) { return { raw: p, cdp, eval: (f, a) => p.evaluate(f, a), goto: u => p.goto(u, { waitUntil: 'load', timeout: 60000 }), onErr, onLog,
   shot: async ({ type = 'jpeg', quality = 94, alpha = false } = {}) => { const r = await cdp.send('Page.captureScreenshot', { format: type, ...(type === 'jpeg' ? { quality } : {}), optimizeForSpeed: true, captureBeyondViewport: false }); return Buffer.from(r.data, 'base64'); } }; }
 
@@ -46,7 +48,9 @@ export async function openComp(browser, base, file, { alpha = false, vars } = {}
   const seek = t => page.eval(async t => { if (window.__rsSeek) await window.__rsSeek(t); else for (const tl of Object.values(window.__timelines)) tl.totalTime(t); }, t);
   return { page, meta, seek, errs }; }
 
-export function ff(a, { input, quiet = true } = {}) { return new Promise((ok, no) => { const p = spawn('ffmpeg', ['-hide_banner', '-nostdin', '-y', ...a], { stdio: [input ? 'pipe' : 'ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', d => { e += d; if (e.length > 2e5) e = e.slice(-1e5); }); p.on('error', no); p.on('close', c => c ? no(new Error('ffmpeg failed:\n' + e.slice(-1800))) : ok(e)); }); }
+/* JPEG readers assume BT.601. Without this, frames pulled from BT.709 video come out with shifted reds. */
+const jpegSafe = a => { const i = a.indexOf('-vf'); if (!/\.jpe?g$/i.test(a.at(-1)) || a.includes('-filter_complex')) return a; const fix = 'scale=out_color_matrix=bt601:out_range=pc,format=yuvj420p'; return i < 0 ? [...a.slice(0, -1), '-vf', fix, a.at(-1)] : a.map((x, k) => k === i + 1 ? `${x},${fix}` : x); };
+export function ff(a, { input, quiet = true } = {}) { a = jpegSafe(a); return new Promise((ok, no) => { const p = spawn('ffmpeg', ['-hide_banner', '-nostdin', '-y', ...a], { stdio: [input ? 'pipe' : 'ignore', 'ignore', 'pipe'] }); let e = ''; p.stderr.on('data', d => { e += d; if (e.length > 2e5) e = e.slice(-1e5); }); p.on('error', no); p.on('close', c => c ? no(new Error('ffmpeg failed:\n' + e.slice(-1800))) : ok(e)); }); }
 export function ffRaw(a) { return new Promise((ok, no) => { const p = spawn('ffmpeg', ['-hide_banner', '-nostdin', '-v', 'error', ...a, '-'], { stdio: ['ignore', 'pipe', 'pipe'] }); const b = []; let e = ''; p.stdout.on('data', d => b.push(d)); p.stderr.on('data', d => e += d); p.on('error', no); p.on('close', c => c ? no(new Error('ffmpeg: ' + e.slice(-1500))) : ok(Buffer.concat(b))); }); }
 export function probe(f) { const j = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_format', '-show_streams', '-of', 'json', f]).toString()); const v = j.streams.find(s => s.codec_type === 'video'), a = j.streams.find(s => s.codec_type === 'audio'); const [n, d] = (v?.avg_frame_rate || '30/1').split('/').map(Number); const rot = Math.abs(v?.side_data_list?.find(s => s.rotation != null)?.rotation || 0) % 180 === 90;
   return { w: rot ? v.height : v?.width, h: rot ? v.width : v?.height, fps: n / (d || 1) || 30, dur: +(j.format.duration || v?.duration || 0), audio: !!a, vcodec: v?.codec_name, pix: v?.pix_fmt, space: v?.color_space, bitrate: +j.format.bit_rate || 0, size: +j.format.size }; }

@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Caption lab</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+/* deliberately awkward footage stand-in: bright window, grey wall, white shirt, all drifting. If a preset reads here it reads anywhere. */
+#root{background:#8f9194;color:#fff}
+.wall{position:absolute;left:-300px;top:-300px;width:1900px;height:2600px;background:linear-gradient(104deg,#3f4347 0%,#6a6e72 26%,#a9aaa8 44%,#e6e4de 55%,#b4b2ac 66%,#74767a 80%,#3d4045 100%)}
+.who{position:absolute;left:0;top:0;width:1080px;height:1920px;filter:blur(26px)}
+.who i{position:absolute;display:block;background:#4b3f38}
+.head{left:372px;top:500px;width:336px;height:430px;border-radius:48% 48% 46% 46%/46% 46% 54% 54%}
+.neck{left:462px;top:850px;width:156px;height:220px}.who .body{left:120px;top:1000px;width:840px;height:1200px;border-radius:330px 330px 0 0;background:linear-gradient(100deg,#b9b7b1,#efeee9 46%,#dcdad4 70%,#a5a39e)}
+.top{position:absolute;left:84px;top:270px;width:804px;height:132px;overflow:hidden}
+.tag{position:absolute;left:0;top:0;width:804px;height:132px;color:#111315}
+.tag b{position:absolute;left:0;top:4px;font:700 62px/1 "Familjen Grotesk";letter-spacing:-.025em}.tag span{position:absolute;left:2px;top:80px;font:500 36px/1.1 "Familjen Grotesk";letter-spacing:-.005em}
+.tag em{position:absolute;right:0;top:4px;font:500 62px/1 "Familjen Grotesk";letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rail{position:absolute;left:84px;top:236px;width:804px;height:4px;background:rgba(17,19,21,.22)}.rail i{position:absolute;inset:0;background:#111315;transform-origin:0 50%}
+</style></head><body>
+<div id="root" data-composition-id="caption-lab" data-start="0" data-duration="48" data-width="1080" data-height="1920" data-fps="30">
+  <div class="wall" id="wall" data-xray-ignore></div>
+  <div class="who" id="who" data-xray-ignore><i class="neck"></i><i class="body"></i><i class="head"></i></div>
+  <div class="rail"><i id="rail"></i></div><div class="top" id="top"></div>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script><script src="rs/rs-captions.js"></script>
+<script>
+/* ---- CONTENT: change the line, or paste real words: LINE = [{text,start,end}, ...] with times from 0 ---- */
+const LINE = 'Hindi mo kailangan ng mahal na camera. Isang phone at ₱500 na tripod lang, okay na.';
+const SPEAK = [.3, 4.25];                 // when the line starts and ends inside each turn
+const TURN = 4.8;                         // seconds per preset; data-duration = TURN x number of presets
+const SHOW = [
+  ['bold-pop', 'Offers, hot takes, fitness, business'],
+  ['thick-stroke', 'Comedy, gaming, challenges, kids'],
+  ['clean-lower', 'Documentary, founders, education'],
+  ['karaoke', 'Quotes, lyrics, language, calm talk'],
+  ['pill', 'Tech, tutorials, lists, product'],
+  ['editorial', 'Fashion, travel, beauty, premium'],
+  ['stack', 'Hooks, manifestos, beat-driven edits'],
+  ['typewriter', 'Confessions, mystery, notes, true crime'],
+  ['handwritten', 'Lifestyle, food, diaries, small shops'],
+  ['cinema-sub', 'Film look, interviews, mood pieces'],
+];
+const { f } = RS;
+RS.ready(tl => {
+  const D = RS.duration, line = typeof LINE === 'string' ? [{ text: LINE, start: SPEAK[0], end: SPEAK[1] }] : LINE;
+  tl.fromTo('#wall', { x: 260 }, { x: -260, duration: D, ease: 'none' }, 0);
+  RS.onFrame(t => { document.getElementById('who').style.transform = `translate(${26 * RS.wander(t * .5, 3)}px,${14 * RS.wander(t * .6, 9)}px) scale(${1.02 + .02 * RS.wander(t * .3, 5)})`; document.getElementById('wall').style.translate = `0 ${40 * RS.wander(t * .22, 21)}px`; });
+  tl.fromTo('#rail', { scaleX: 0 }, { scaleX: 1, duration: D, ease: 'none' }, 0);
+  SHOW.forEach(([preset, use], i) => { const at = i * TURN;
+    const tag = document.createElement('div'); tag.className = 'tag'; tag.innerHTML = `<b>${preset}</b><em>${i + 1}</em><span>${use}</span>`; document.getElementById('top').append(tag);
+    const parts = [...tag.children]; parts.forEach((p, k) => { const lag = f([0, 5, 2][k]); if (i) tl.fromTo(p, { yPercent: 0, y: 140 }, { y: 0, duration: f(20), ease: 'rs.enter' }, at - f(3) + lag); });
+    if (i < SHOW.length - 1) tl.fromTo(tag, { y: 0 }, { y: -140, duration: f(11), ease: 'rs.exit', immediateRender: false }, at + TURN - f(10));
+    RS.captions(tl, line, { preset, at });
+  });
+});
+</script></body></html>

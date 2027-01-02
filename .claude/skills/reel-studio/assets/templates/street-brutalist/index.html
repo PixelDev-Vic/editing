@@ -1,0 +1,184 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Street brutalist drop</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:var(--paper);color:var(--ink);font-family:Archivo;font-weight:900;text-transform:uppercase}
+.lay{position:absolute;inset:0;overflow:hidden}
+canvas{position:absolute;display:block}
+.mono{font:700 36px/1 "JetBrains Mono";letter-spacing:-.02em;white-space:nowrap}
+#wet{background:var(--ink);color:var(--paper)}
+#ask{position:absolute;left:84px;top:1236px;width:804px}
+#ask div{line-height:.9;letter-spacing:-.02em;transform-origin:0 100%}
+#meta,#meta2{position:absolute;left:84px;top:284px;width:804px;display:flex;justify-content:space-between}
+.rule{position:absolute;height:6px;background:var(--ink);transform-origin:0 50%}
+#head{position:absolute;left:84px;top:270px;width:520px;height:176px;overflow:hidden}
+.it{position:absolute;left:0;top:0}
+.nm{position:absolute;left:0;top:6px;height:58px;line-height:58px;font-stretch:75%;letter-spacing:-.01em;white-space:nowrap}
+.pr{position:absolute;left:-4px;top:78px;font-size:118px;line-height:92px;font-stretch:100%;letter-spacing:-.045em;white-space:nowrap}
+.bar{position:absolute;left:0;top:0;width:100px;height:1000px;background:var(--ink);transform-origin:0 0}
+.specs{position:absolute;left:84px;top:490px;line-height:1.3!important}.specs div{overflow:hidden;height:48px}.specs span{display:block}
+#sku{position:absolute;left:624px;top:408px;width:264px;text-align:center;overflow:hidden;height:38px}
+#sku span{position:absolute;left:0;right:0;top:1px;font-size:34px}
+.prod{position:absolute;left:0;top:0;transform-origin:50% 100%}
+.prod img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+#rail{position:absolute;left:918px;top:0;width:162px;height:1920px;background:var(--spot);border-left:6px solid var(--ink);overflow:hidden}
+#rail i{position:absolute;right:0;height:5px;background:var(--ink)}
+#rail b{position:absolute;left:14px;font:800 40px/40px "JetBrains Mono";letter-spacing:-.04em}
+#tab{position:absolute;left:862px;top:0;height:92px;width:218px;background:var(--ink);color:var(--spot);font-size:70px;line-height:92px;padding-left:26px;letter-spacing:-.04em;white-space:nowrap;font-stretch:100%}
+#tab small{font-size:38px;font-weight:800;margin-left:8px;letter-spacing:0}
+.tick{position:absolute;left:0;top:1652px;white-space:nowrap;font-size:120px;line-height:1;letter-spacing:-.03em;font-stretch:112%}.tick i{display:inline-block;width:.3em;height:.3em;background:var(--spot);margin:0 .28em .16em}
+#tick2 i{background:var(--ink)}
+#date{background:var(--spot)}#slit{position:absolute;inset:0;background:var(--spot);transform-origin:50% 50%}
+.slot{position:absolute;top:962px;height:256px;background:var(--paper);border:6px solid var(--ink);overflow:hidden}
+.slot img{position:absolute;inset:16px;width:calc(100% - 32px);height:calc(100% - 32px);object-fit:contain}
+.cta{position:absolute;left:84px;letter-spacing:-.02em;transform-origin:0 100%}
+#stk{position:absolute;left:96px;top:0;padding:16px 26px 14px;background:var(--paper);border:6px solid var(--ink);font-size:66px;line-height:.92;font-stretch:87%;letter-spacing:-.02em;white-space:nowrap}
+</style></head><body>
+<div id="root" data-composition-id="street-brutalist" data-start="0" data-duration="11.2" data-width="1080" data-height="1920" data-fps="30" data-bpm="150">
+  <section class="lay" id="dry">
+    <div id="hook"><div id="meta"><span class="mono" id="m1"></span><span class="mono" id="m2"></span></div><div id="L1"></div><div id="L2"></div><div id="ask"></div></div>
+    <div id="shop"><div id="head"></div><div class="rule" id="rl" style="left:84px;top:456px;width:804px"></div><div id="bars"></div><div class="mono" id="sku"></div></div>
+  </section>
+  <section class="lay" id="wet"><div class="tick" id="tick" data-deco></div></section>
+  <div class="lay" id="goods" style="overflow:visible"></div>
+  <div id="stk"></div>
+  <section class="lay" id="date"><div id="meta2"><span class="mono"></span><span class="mono"></span></div><div id="L3"></div><div id="slots"></div><div class="tick" id="tick2" data-deco></div></section>
+  <div id="rail" data-deco></div><div id="tab" data-deco><span id="in">0</span><small>IN</small></div>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+/* ============ EDIT HERE ============ */
+const CONTENT = {
+  brand: 'Kanto Dept.', drop: 'Drop 04',
+  hook: ['How', 'Deep'],                                   // two short words: they get stretched like rubber. 2-6 letters each works best
+  ask: ['is your street', 'right now?'],                   // 1-2 lines that finish the sentence
+  items: [                                                 // 2-4 products. `level` is the height the flood line jumps to (0-45), `word` is as tall as that level. `specs` (optional) shows only where there is room above the product
+    { word: 'Gutter', level: 8,  name: 'Street slide', price: '₱1,250', sku: 'KD04-08', specs: ['EVA, one mould', 'Side drain holes', 'EU 36 to 46'], src: 'assets/slides.webp', enter: 'drop' },
+    { word: 'Knee',   level: 19, name: 'Flood boot',   price: '₱2,850', sku: 'KD04-19', src: 'assets/boots.webp',  enter: 'surge' },
+    { word: 'Chest',  level: 45, name: 'Poncho coat',  price: '₱3,400', sku: 'KD04-45', src: 'assets/poncho.webp', enter: 'float' },
+  ],
+  unit: 'in', sticker: ['Tested on', 'España'],            // sticker: 1-2 lines, or [] for none
+  date: '12 Jun', cta: ['Sat 8PM', 'Link in bio'],
+  colors: { paper: '#e2e1d9', ink: '#0c0c0b', spot: '#ffcd00' },   // one spot colour only. Cut-out PNG/WebP products in the same spot colour tie it together
+};
+/* =================================== */
+const { f } = RS, B = n => RS.beat(n), C = CONTENT, $ = s => document.querySelector(s);
+for (const [k, v] of Object.entries(C.colors)) document.documentElement.style.setProperty('--' + k, v);
+const el = (html, parent) => { const d = document.createElement('div'); d.innerHTML = html; const e = d.firstElementChild; parent.append(e); return e; };
+const X0 = 84, X1 = 888, W = X1 - X0, GROUND = 1440, PX = 22, Y = lv => GROUND - lv * PX;          // flood gauge: 22 px per unit, 0 sits on the safe line
+CustomEase.create('sb.hit', 'M0,0 C0.28,0 0.4,0.3 0.47,0.62 0.56,1 0.6,1.05 0.7,1.05 0.84,1.05 0.9,1 1,1');
+CustomEase.create('sb.surge', 'M0,0 C0.1,0 0.16,1.09 0.46,1.09 0.66,1.09 0.7,1 1,1');
+
+/* Rubber type: every letter is cut at the rows where its strokes run vertical, and only those rows stretch, so bars keep their weight at any height.
+   Round letters get one cut at the waist, E/P/H two cuts around the crossbar, diagonal letters (W, V, A) simply scale. */
+function cutRows(g, cap, ch) { const o = cap * .05, im = g.getContext('2d').getImageData(0, 0, g.width, g.height).data, edges = y => { const r = []; let on = false, ink = 0; for (let x = 0; x < g.width; x++) { const q = im[(Math.round(y) * g.width + x) * 4 + 3] > 127; if (q) ink++; if (q !== on) { r.push(x); on = q; } } return { r, ink: ink / (g.width - 28) }; };
+  const slope = k => { const a = edges(o + cap * (k - .025)), b = edges(o + cap * (k + .025)), m = edges(o + cap * k); return m.ink > .74 || !m.r.length || a.r.length !== b.r.length || a.r.length !== m.r.length ? 99 : a.r.reduce((s, x, i) => Math.max(s, Math.abs(x - b.r[i])), 0); };
+  const best = (lo, hi) => { let w = [99, 0]; for (let k = lo; k <= hi + 1e-6; k += .02) { const s = slope(k); if (s < w[0]) w = [s, k]; } return w; };
+  const mid = best(.44, .56), up = best(.24, .44), dn = best(.56, .8), ok = cap * .014 + 1; if (ch === '2') return [.34]; if (mid[0] <= 1) return [mid[1]]; if (up[0] < ok && dn[0] < ok) return [up[1], dn[1]]; if (up[0] < ok && up[0] <= dn[0]) return [up[1]]; if (dn[0] < ok) return [dn[1]]; return []; }
+const STEPS = [['extra-condensed', .625], ['condensed', .75], ['semi-condensed', .875], ['normal', 1], ['semi-expanded', 1.125], ['expanded', 1.25]];
+function rubber(parent, text, color, { width = W, left = X0, cap = 200 } = {}) {
+  const m = document.createElement('canvas').getContext('2d'), px = cap / .686, gap = -.012 * px; let best = null;
+  for (const [k] of STEPS) { m.font = `900 ${px}px Archivo`; m.fontStretch = k; const A = m.measureText(text[0]), Z = m.measureText(text.at(-1)), lb = -A.actualBoundingBoxLeft, rb = Z.width - Z.actualBoundingBoxRight; const w = [...text].reduce((a, c) => a + (c === ' ' ? .15 * px : m.measureText(c).width + gap), -gap) - lb - rb; const e = Math.abs(Math.log(width / w)); if (!best || e < best.e) best = { k, w, e, lb }; }
+  const sx = width / best.w; let x = left - best.lb * sx; const out = [];
+  for (const ch of text) { if (ch === ' ') { x += .15 * px * sx; continue; } m.font = `900 ${px}px Archivo`; m.fontStretch = best.k; const aw = m.measureText(ch).width, g = document.createElement('canvas'), pad = 14; g.width = Math.ceil(aw * sx) + pad * 2; g.height = Math.ceil(cap * 1.3); const q = g.getContext('2d'); q.font = `900 ${px}px Archivo`; q.fontStretch = best.k; q.fillStyle = color; q.translate(pad, cap * 1.05); q.scale(sx, 1); q.fillText(ch, 0, 0);
+    const c = document.createElement('canvas'); c.width = g.width; c.style.left = (x - pad) + 'px'; c.setAttribute('aria-label', ch); parent.append(c); out.push({ g, c, cuts: cutRows(g, cap, ch), x: x - pad, w: g.width, cap, top: 0, bot: 0, on: 1, mid: x + aw * sx / 2 }); x += (aw + gap) * sx; }
+  return out; }
+function drawLetter(l) { const { g, c, cap } = l, o = cap * .05, H = l.bot - l.top, y0 = Math.max(-30, Math.floor(l.top - o)), y1 = Math.min(1950, Math.ceil(l.bot + cap * .24)); const show = l.on && y1 - y0 > 2; c.style.visibility = show ? 'visible' : 'hidden'; if (!show) return;
+  c.height = y1 - y0; c.style.top = y0 + 'px'; const x = c.getContext('2d'), T = l.top - y0, put = (s0, s1, d0, d1) => { if (d1 > 0 && d0 < c.height && d1 - d0 > .01) x.drawImage(g, 0, s0, g.width, s1 - s0, 0, d0, g.width, d1 - d0); };
+  const cuts = l.cuts; if (H <= cap || !cuts.length) { const k = H / cap; put(0, g.height, T - o * k, T + (g.height - o) * k); return; }
+  const e = (H - cap) / cuts.length; let s0 = 0, d = T - o; for (const q of cuts) { const s1 = Math.round(o + cap * q); put(s0, s1, d, d + s1 - s0); d += s1 - s0; put(s1, s1 + 1, d - .5, d + e + .5); d += e; s0 = s1; } put(s0, g.height, d, d + g.height - s0); }
+/* the vertical strokes of a letter, as [x, width]: they turn into the barcode */
+function stems(l) { const q = l.g.getContext('2d').getImageData(0, Math.round(l.cap * (.05 + (l.cuts[0] || .34))), l.g.width, 1).data, r = []; let s = -1; for (let i = 0; i <= l.g.width; i++) { const on = i < l.g.width && q[i * 4 + 3] > 127; if (on && s < 0) s = i; if (!on && s >= 0) { r.push([l.x + s, i - s]); s = -1; } } return r; }
+
+RS.ready(tl => {
+  const n = C.items.length, D = RS.duration, { paper, ink, spot } = C.colors, rnd = RS.rng(4);
+  const start = i => B(6 + Math.round(15 * i / n)), PEAK = B(22), FLOOD = B(21), OUT = D - f(21);
+  /* ---- build ---- */
+  $('#m1').textContent = C.brand; $('#m2').textContent = C.drop; $('#meta2').children[0].textContent = C.brand; $('#meta2').children[1].textContent = C.drop; C.ask.forEach(t => el(`<div>${t}</div>`, $('#ask')));
+  const fitLine = (e, w, max) => { e.style.fontStretch = '75%'; RS.fit(e, w, { max }); }; [...$('#ask').children].forEach(e => { e.style.width = 'max-content'; fitLine(e, W, 112); e.style.display = 'block'; });
+  const how = rubber($('#L1'), C.hook[0].toUpperCase(), ink, { cap: 196 }), deep = rubber($('#L2'), C.hook[1].toUpperCase(), ink, { cap: 210 });
+  const words = C.items.map(it => rubber($('#wet'), it.word.toUpperCase(), paper, { cap: Math.min(150, it.level * PX - 36) })), day = rubber($('#L3'), C.date.toUpperCase(), ink, { cap: 250 });
+  const heads = C.items.map(it => { const h = el(`<div class="it"><div class="nm">${it.name}</div><div class="pr">${it.price}</div></div>`, $('#head')); RS.fit(h.children[0], 500, { max: 62 }); RS.fit(h.children[1], 500, { max: 116 }); return h; }), specs = C.items.map(it => { if (!it.specs || Y(it.level) < 1100) return null; const e = el(`<div class="specs mono">${it.specs.map(x => `<div><span>${x}</span></div>`).join('')}</div>`, $('#shop')); return [...e.querySelectorAll('span')]; }), skus = C.items.map(it => el(`<span>${it.sku}</span>`, $('#sku')));
+  const sits = C.items.map(it => { const room = Y(it.level) - 486; return room > 330 ? { h: Math.min(room, 860), y: Y(it.level) - 4, float: 1 } : { h: 830, y: GROUND + 30, float: .35 }; });
+  const goods = C.items.map((it, i) => { const e = el(`<div class="prod"><img src="${it.src}" alt="${it.name}"></div>`, $('#goods')), s = sits[i], w = Math.min(740, s.h * 1.45); e.style.cssText = `width:${w}px;height:${s.h}px;left:${X0 + W / 2 - w / 2}px;top:${s.y - s.h}px`; if (C.sticker.length && i === Math.min(1, n - 1) && s.float === 1) e.style.left = X0 + W / 2 - w / 2 + 84 + 'px'; return e; });
+  const sw = (W - 36) / n, slots = C.items.map((it, i) => { const e = el(`<div class="slot"><img src="${it.src}" alt=""></div>`, $('#slots')); e.style.left = X0 + i * (sw + 18) + 'px'; e.style.width = (W - 18 * (n - 1)) / n + 'px'; if (i) e.style.left = X0 + i * ((W - 18 * (n - 1)) / n + 18) + 'px'; return e; });
+  const ctas = C.cta.map((t, i) => { const e = el(`<div class="cta">${t}</div>`, $('#date')); e.style.fontStretch = i ? '75%' : '100%'; RS.fit(e, i ? 470 : W, { max: i ? 84 : 150 }); e.style.lineHeight = '.8'; e.style.top = (i ? 1382 : 1244) + 'px'; return e; });
+  if (C.sticker.length) $('#stk').innerHTML = C.sticker.join('<br>'); else $('#stk').remove();
+  for (let v = -30; v < 70; v++) { const e = document.createElement('i'), big = v % 5 === 0; e.style.cssText = `top:${GROUND - v * PX - 2}px;width:${big ? 84 : 42}px;height:${big ? 8 : 4}px`; $('#rail').append(e); if (big && v >= 0) { const b = document.createElement('b'); b.textContent = v; b.style.top = GROUND - v * PX - 46 + 'px'; $('#rail').append(b); } }
+
+  $('#tick').innerHTML = $('#tick2').innerHTML = Array(7).fill([C.brand, C.drop, C.date].join('<i></i>')).join('<i></i>');
+  /* ---- the flood line: one number drives water, type height, gauge tab and floating goods ---- */
+  const S = { L: 1610, rail: 0, sq: 0 }; const go = (k, a, b, at, d, ease) => tl.fromTo(S, { [k]: a }, { [k]: b, duration: d, ease, immediateRender: false }, at);
+  go('L', 1610, 1530, 0, f(40), 'sine.inOut'); go('L', 1530, 2040, B(4) - f(2), f(14), 'power2.in');
+  let lv = 2040; C.items.forEach((it, i) => { const t = start(i); if (i) { go('L', lv, lv + 46, t - f(9), f(8), 'rs.swing'); lv += 46; } go('L', lv, Y(it.level), t - f(i ? 1 : 9), f(i ? 26 + i * 4 : 26), 'sb.surge'); lv = Y(it.level); });
+  go('L', lv, lv + 60, FLOOD - f(11), f(10), 'rs.swing'); go('L', lv + 60, -260, FLOOD - f(1), f(11), 'power2.in'); go('L', 1660, 1610, OUT, f(18), 'none');
+  const hits = []; const splash = (t, x, amp) => hits.push([t, x, amp]);
+  const wave = (x, t) => { let y = 5 * Math.sin(t * 2.6 + x * .0062) + 3 * Math.sin(t * 4.1 - x * .011); for (const [t0, x0, a] of hits) { const r = t - t0 - Math.abs(x - x0) * .00034; if (r > 0 && r < 1.6) y += a * Math.exp(-3.6 * r) * Math.sin(r * 15); } return y; };
+
+  /* ---- 0 hook: letters are pistons. Frame 0 sits in the middle of the drop ---- */
+  const hookTop = [344, 566], rest = 1196, DIVE = B(5); const T = { how: 0, pull: 0, dive: 0 };
+  tl.fromTo(T, { how: 0 }, { how: 1, duration: f(20), ease: 'sb.surge' }, B(2)); tl.to(T, { how: .35, duration: f(13), ease: 'rs.swing' }, B(3) + f(6));
+  tl.fromTo(T, { pull: 0 }, { pull: 1, duration: f(9), ease: 'rs.swing' }, B(4) - f(1)); tl.fromTo(T, { dive: 0 }, { dive: 1, duration: f(9), ease: 'power3.in' }, DIVE - f(9));
+  const land = gsap.parseEase('sb.hit'), c01 = v => Math.max(0, Math.min(1, v));
+  const hookPose = t => { const tau = t > D / 2 ? t - D : t; how.forEach((l, i) => { const k = T.how * 92; l.top = hookTop[0] - T.dive * (900 + 90 * i) ; l.bot = hookTop[0] + l.cap + k * (1 + .12 * Math.sin(i * 2 + t * 3)) - T.dive * 700; });
+    deep.forEach((l, i) => { const p = land(c01((tau + f(11) - f(1.7) * i) / f(25))), live = Math.sin(t * 3.1 - i * .9) * 9 * c01(tau / .7); const top = hookTop[1] + T.how * 92; l.top = top - T.dive * (1500 + 120 * i); l.bot = top + 150 + (rest - top - 150) * p + live - T.pull * (250 - i * 22) * (1 - T.dive) + T.dive * 5200; }); };
+  const ask = [...$('#ask').children];
+  tl.fromTo(ask, { y: 0 }, { y: 34, duration: f(4), ease: 'power2.out', stagger: f(1) }, f(4)).to(ask, { y: 0, duration: f(20), ease: 'rs.over', stagger: f(2) }, f(8));          // the falling word knocks the line under it
+  [...ask].reverse().forEach((a, i) => tl.to(a, { y: -52, duration: f(7), ease: 'rs.swing' }, B(4) - f(2 - i)).to(a, { y: 980, scaleY: 1.5, duration: f(7), ease: 'power2.in' }, DIVE - f(7 - i)));
+  tl.to('#meta', { y: -460, duration: f(7), ease: 'power2.in' }, DIVE - f(8)); splash(f(6), 480, 26); splash(B(2) + f(6), 300, 14);
+
+  /* ---- 1 the stretched stems ARE the barcode ---- */
+  const st = deep.flatMap(stems), nb = Math.max(26, st.length * 3), pat = Array.from({ length: nb }, () => [rnd.int(3, 11), rnd.int(3, 8)]), tot = pat.reduce((a, p) => a + p[0] + p[1], 0), k = 264 / tot; let bx = 624; const target = pat.map(([w, g]) => { const r = [bx, w * k]; bx += (w + g) * k; return r; });
+  const bars = target.map((_, i) => { const b = document.createElement('div'); b.className = 'bar'; $('#bars').append(b); return b; }); const at = st.map((_, i) => Math.round((i + .5) / st.length * nb - .5));
+  bars.forEach((b, i) => { const j = at.indexOf(i), near = at.reduce((a, v, q) => Math.abs(v - i) < Math.abs(at[a] - i) ? q : a, 0), [sx, w] = j >= 0 ? st[j] : [st[near][0] + st[near][1] / 2, 0], [tx, tw] = target[i], lag = f(Math.abs(i - nb / 2) / nb * 7);
+    tl.set(b, { autoAlpha: 0 }, 0).set(b, { autoAlpha: 1, x: sx, scaleX: Math.max(.001, w / 100), scaleY: 2.2, y: -60 }, DIVE).set(b, { autoAlpha: 0 }, PEAK);
+    tl.fromTo(b, { x: sx, scaleX: Math.max(.001, w / 100) }, { x: tx, scaleX: tw / 100, duration: f(17), ease: 'rs.push', immediateRender: false }, DIVE + lag * .6);
+    tl.fromTo(b, { scaleY: 2.2 }, { scaleY: .124, duration: f(15), ease: 'rs.enter', immediateRender: false }, DIVE + f(1) + lag); tl.fromTo(b, { y: -60 }, { y: 276, duration: f(20), ease: 'rs.over', immediateRender: false }, DIVE + f(2) + lag); });
+
+  /* ---- 2 products: each one arrives its own way, each leaves on the next wave ---- */
+  tl.set('#shop', { autoAlpha: 0 }, 0).set('#shop', { autoAlpha: 1 }, DIVE).set('#hook', { autoAlpha: 0 }, DIVE).set('#hook', { autoAlpha: 1 }, PEAK + f(9)).set('#shop', { autoAlpha: 0 }, PEAK + f(9)).set(T, { how: 0, pull: 0, dive: 0 }, PEAK + f(9)).set([...ask, '#meta'], { y: 0, scaleY: 1 }, PEAK + f(9));
+  tl.fromTo('#rl', { scaleX: 0 }, { scaleX: 1, duration: f(18), ease: 'rs.enter', immediateRender: false }, DIVE + f(8));
+  C.items.forEach((it, i) => { const t = start(i), e = goods[i], h = heads[i].children, s = sits[i], next = i < n - 1 ? start(i + 1) : FLOOD; const contact = it.enter === 'drop' ? t + f(12) : it.enter === 'float' ? t + f(36) : t + f(11);
+    tl.set(e, { autoAlpha: 0 }, 0).set(e, { autoAlpha: 1 }, it.enter === 'drop' ? contact - f(13) : it.enter === 'float' ? t + f(3) : t - f(3)).set(e, { autoAlpha: 0 }, next + f(9));
+    if (it.enter === 'drop') { tl.fromTo(e, { y: -s.y - 80 }, { y: 0, duration: f(13), ease: 'power2.in', immediateRender: false }, contact - f(13)); tl.fromTo(e, { x: 250, rotation: 38 }, { x: 0, rotation: -5, duration: f(13), ease: 'sine.out', immediateRender: false }, contact - f(13));
+      tl.fromTo(e, { scaleY: 1.12, scaleX: .94 }, { scaleY: .8, scaleX: 1.1, duration: f(3), ease: 'power2.out', immediateRender: false }, contact).to(e, { scaleY: 1, scaleX: 1, duration: f(20), ease: 'elastic.out(1,.45)' }, contact + f(3)); tl.to(e, { rotation: 3, duration: f(30), ease: 'rs.swing' }, contact + f(2)); splash(contact, 486, 64); RS.sfx(contact, 'impact', { gain: -7 }); }
+    else if (it.enter === 'float') { tl.fromTo(e, { y: -s.y - 60 }, { y: 0, duration: f(40), ease: 'power2.out', immediateRender: false }, t + f(3)); tl.fromTo(e, { x: 360 }, { x: -64, duration: f(23), ease: 'sine.inOut', immediateRender: false }, t + f(3)).to(e, { x: 0, duration: f(22), ease: 'sine.inOut' }, t + f(26)); tl.fromTo(e, { rotation: 21 }, { rotation: -9, duration: f(22), ease: 'sine.inOut', immediateRender: false }, t + f(6)).to(e, { rotation: -1, duration: f(24), ease: 'sine.inOut' }, t + f(28)); splash(t + f(8), 700, 30); }
+    else { tl.fromTo(e, { y: 1500 }, { y: -150, duration: f(11), ease: 'power2.out', immediateRender: false }, t - f(3)).to(e, { y: 0, duration: f(11), ease: 'power2.in' }, t + f(8)); tl.fromTo(e, { rotation: -16, scaleY: 1.16 }, { rotation: 6, scaleY: 1, duration: f(16), ease: 'rs.enter', immediateRender: false }, t - f(1)).to(e, { rotation: -1.5, duration: f(18), ease: 'rs.over' }, t + f(17)); splash(t + f(19), 486, 44); splash(t, 120, 50); RS.sfx(t + f(19), 'thud', { gain: -7 }); }
+    tl.to(e, { y: -s.y - 240, duration: f(10), ease: 'power1.in' }, next - f(4)).to(e, { x: i === n - 1 ? -60 : -620, duration: f(11), ease: 'power2.in' }, next - f(5)).to(e, { rotation: i % 2 ? -38 : -46, duration: f(11), ease: 'power1.in' }, next - f(5));   // the surge throws it up and out, on an arc
+    // header rolls upward with the water: name leads, price follows with a stretch
+    const inn = i ? t : DIVE + f(9); [h[0], h[1], skus[i]].forEach((q, j) => tl.set(q, { autoAlpha: 0 }, 0).set(q, { autoAlpha: 1 }, inn + f([0, 3, 8][j]))); tl.fromTo(h[0], { y: 190 }, { y: 0, duration: f(15), ease: 'rs.enter', immediateRender: false }, inn).fromTo(h[1], { y: 230, scaleY: 2.1, transformOrigin: '0 100%' }, { y: 0, scaleY: 1, duration: f(19), ease: 'rs.over', immediateRender: false }, inn + f(3)).fromTo(skus[i], { y: 46 }, { y: 0, duration: f(12), ease: 'rs.enterSoft', immediateRender: false }, inn + f(8));
+    if (i < n - 1) tl.to(h[0], { y: -110, duration: f(7), ease: 'rs.exit' }, next - f(4)).to(h[1], { y: -270, scaleY: 1.5, duration: f(7), ease: 'rs.exit' }, next - f(3)).to(skus[i], { y: -46, duration: f(6), ease: 'rs.exit' }, next + f(1)).set([h[0], h[1], skus[i]], { autoAlpha: 0 }, next + f(7));
+    if (specs[i]) { tl.set(specs[i], { autoAlpha: 0 }, 0).set(specs[i], { autoAlpha: 1 }, inn + f(12)).fromTo(specs[i], { y: 56 }, { y: 0, duration: f(14), ease: 'rs.enterSoft', stagger: RS.stag(f(9), .7), immediateRender: false }, inn + f(12)).to(specs[i], { y: -56, duration: f(6), ease: 'rs.exit', stagger: f(1.5) }, next - f(8)).set(specs[i], { autoAlpha: 0 }, next + f(4)); }
+    if (i) bars.forEach((b, q) => { const sh = target[(q * 7 + i * 5) % nb]; tl.to(b, { scaleX: Math.min(.11, sh[1] / 100) , duration: f(6), ease: 'rs.snap' }, t + f(q * .35)); });
+    RS.sfx(t, i ? 'whoosh' : 'swish', { gain: -11 }); });
+  if (C.sticker.length) { const i = Math.min(1, n - 1), t = start(i) + f(26), nx = i < n - 1 ? start(i + 1) : FLOOD, o = { y: Math.max(486, Y(C.items[i].level) - 536) }; gsap.set('#stk', { top: o.y }); tl.set('#stk', { autoAlpha: 0 }, 0).set('#stk', { autoAlpha: 1 }, t - f(4)).set('#stk', { autoAlpha: 0 }, nx + f(8));
+    tl.fromTo('#stk', { scale: 2.1 }, { scale: .94, duration: f(5), ease: 'power2.in', immediateRender: false }, t - f(4)).to('#stk', { scale: 1, duration: f(12), ease: 'rs.overBig' }, t + f(1)).fromTo('#stk', { rotation: 9 }, { rotation: -7, duration: f(7), ease: 'power2.in', immediateRender: false }, t - f(4)).to('#stk', { rotation: -4, duration: f(26), ease: 'rs.swing' }, t + f(3)); tl.to('#stk', { y: -1100, x: -500, rotation: -40, duration: f(10), ease: 'power2.in' }, nx - f(3)); RS.sfx(t + f(1), 'snap', { gain: -9 }); }
+
+  /* ---- 3 peak: the last word stretches past the frame, its stems squeeze to a slit, the slit opens into the date ---- */
+  const lastW = words[n - 1]; tl.fromTo(S, { sq: 0 }, { sq: 1, duration: f(8), ease: 'power3.in', immediateRender: false }, PEAK - f(8));
+  tl.set('#date', { autoAlpha: 0, backgroundColor: 'transparent' }, 0).set('#date', { autoAlpha: 1 }, PEAK); const slit = document.createElement('div'); slit.id = 'slit'; $('#date').prepend(slit); tl.fromTo('#slit', { scaleX: .03 }, { scaleX: 1, duration: f(7), ease: 'rs.enter', immediateRender: false }, PEAK);
+  const dz = { v: 0 }; tl.fromTo(dz, { v: 0 }, { v: 1, duration: f(22), ease: 'rs.enter', immediateRender: false }, PEAK);
+  slots.forEach((s, i) => { const t = PEAK + f(10 + 5 * i - i * i * .5); tl.set(s, { autoAlpha: 0 }, 0).set(s, { autoAlpha: 1 }, t); tl.fromTo(s, { scaleY: 0, transformOrigin: '50% 0%' }, { scaleY: 1, duration: f(13), ease: 'rs.over', immediateRender: false }, t); tl.fromTo(s.firstChild, { y: -260, rotation: 14 * (i % 2 ? -1 : 1) }, { y: 0, rotation: 0, duration: f(20), ease: 'rs.over', immediateRender: false }, t + f(3)); RS.sfx(t + f(3), 'thud', { gain: -13 }); });
+  ctas.forEach((c, i) => tl.set(c, { autoAlpha: 0 }, 0).set(c, { autoAlpha: 1 }, B(24) + f(7 * i))); tl.fromTo(ctas[0], { scaleY: 0 }, { scaleY: 1, duration: f(17), ease: 'rs.overBig', immediateRender: false }, B(24)); if (ctas[1]) tl.fromTo(ctas[1], { x: -700 }, { x: 0, duration: f(18), ease: 'rs.enter', immediateRender: false }, B(24) + f(7));
+  const pulse = B(26); tl.to(slots, { y: -14, duration: f(6), ease: 'power2.out', stagger: f(2) }, pulse - f(6)).to(slots, { y: 0, duration: f(14), ease: 'rs.over', stagger: f(2) }, pulse);
+  tl.fromTo('#meta2', { y: -400 }, { y: 0, duration: f(16), ease: 'rs.enter', immediateRender: false }, PEAK + f(12)).set('#meta2', { y: -400 }, PEAK); tl.fromTo('#date', { y: 0 }, { y: 1925, duration: f(18), ease: 'power2.in', immediateRender: false }, OUT); tl.to(slots, { y: -130, duration: f(16), ease: 'power1.in', stagger: f(1) }, OUT);           // the card drains away and the hook word chases it
+
+  tl.to('#tab', { x: 240, duration: f(8), ease: 'rs.exit' }, PEAK - f(7)).to('#tab', { x: 0, duration: f(15), ease: 'rs.enter' }, OUT + f(3));
+  /* ---- rail ---- */
+  tl.fromTo('#rail', { x: 0 }, { x: -18, duration: f(3), ease: 'power2.out' }, f(5)).to('#rail', { x: 0, duration: f(14), ease: 'rs.over' }, f(8));
+
+  /* ---- per frame ---- */
+  const N = Math.round(D * 60), bake = new Float32Array(N + 2), run = new Float32Array(N + 2); const NC = 12, cw = 1080 / NC; const Lt = t => { const q = Math.max(0, Math.min(N, t * 60)), a = Math.floor(q); return bake[a] + (bake[a + 1] - bake[a]) * (q - a); };
+  for (let i = 0; i <= N; i++) { tl.totalTime(i / 60); bake[i] = S.L; run[i] = i ? run[i - 1] + 1.3 + Math.min(30, Math.abs(bake[i] - bake[i - 1])) * .8 : 0; } bake[N + 1] = bake[N]; tl.totalTime(0);
+  RS.onFrame(t => { const hk = t < DIVE - 1e-4 || t > PEAK + f(9) - 1e-4; if (hk) hookPose(t); [...how, ...deep].forEach(l => { l.on = hk; drawLetter(l); });
+    const pts = []; for (let i = 0; i < NC; i++) { const lag = Math.abs(i - 5.5) * f(.45), y = Lt(t - lag) + wave((i + .5) * cw, t); pts.push(`${(i * cw).toFixed(1)}px ${y.toFixed(1)}px`, `${((i + 1) * cw).toFixed(1)}px ${y.toFixed(1)}px`); } $('#wet').style.clipPath = `polygon(${pts.join(',')},1080px 1930px,0px 1930px)`; $('#wet').style.visibility = t < PEAK + f(9) || t > OUT - f(1) ? 'visible' : 'hidden';
+    $('#tick').style.translate = $('#tick2').style.translate = `${-60 - run[Math.min(N, Math.round(t * 60))]}px 0`;        // the ticker is towed by the water: it races on a surge and crawls on a hold
+    words.forEach((w, i) => { const a = i ? start(i) - f(2) : DIVE, b = i < n - 1 ? start(i + 1) - f(2) : PEAK, on = t >= a - 1e-4 && t < b - 1e-4; w.forEach((l, j) => { l.on = on; if (on) { const y = Lt(t - f(1.3) * (j + 1)) + wave(l.mid, t) * .8; l.top = y + 30; l.bot = Math.max(GROUND + (i === n - 1 ? c01((t - FLOOD) / f(8)) ** 2 * 900 : 0), l.top + 20); if (i === n - 1) { const s = S.sq; l.c.style.transform = s ? `translateX(${((540 - l.x - l.w / 2) * s).toFixed(2)}px) scaleX(${(1 - .9 * s).toFixed(4)})` : ''; if (t > FLOOD) l.top = Math.min(l.top, Y(C.items[i].level) + 90); } } drawLetter(l); }); });
+    goods.forEach((g, i) => { g.style.translate = `0 ${(wave(486, t - f(2)) * .9 * sits[i].float).toFixed(2)}px`; }); if (C.sticker.length) $('#stk').style.translate = `0 ${(wave(300, t - f(3)) * .6).toFixed(2)}px`;
+    const ld = t > PEAK && t < OUT ? Y(C.items[n - 1].level) : Lt(t - f(1)); $('#tab').style.translate = `0 ${Math.max(150, Math.min(1560, ld)) - 46}px`; $('#in').textContent = Math.max(0, Math.min(99, Math.round((GROUND - ld) / PX)));
+    const on = t >= PEAK - 1e-4; day.forEach((l, j) => { l.on = on; if (!on) return; const q = gsap.parseEase('rs.over')(c01((t - PEAK - f(.8) * j) / f(21))), liv = 7 * Math.sin(t * 3 - j * .8); l.top = -900 + (346 + 900) * q; l.bot = 2700 + (916 - 2700) * q + liv; drawLetter(l); }); if (!on) day.forEach(drawLetter); });
+  RS.grain({ amount: .1, blend: 'multiply', fps: 12 });
+
+  RS.music({ bed: 'phonk', gain: -13 });
+  RS.sfx(f(6), 'impact', { gain: -8 }); RS.sfx(B(2) + f(5), 'zip', { gain: -14 }); RS.sfx(DIVE, 'whoosh', { gain: -6 }); RS.sfx(DIVE + f(14), 'switch', { gain: -12 }); C.items.forEach((_, i) => i && RS.sfx(start(i) + f(11), 'sub', { gain: -12 })); RS.sfx(FLOOD + f(4), 'whoosh-slow', { gain: -9 }); RS.sfx(PEAK, 'riser-short', { gain: -9 }); RS.sfx(PEAK, 'boom', { gain: -3 }); RS.sfx(B(24) + f(4), 'clap', { gain: -10 }); RS.sfx(D - f(1), 'whoosh', { gain: -9 });
+});
+</script></body></html>

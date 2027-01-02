@@ -14,6 +14,8 @@
   const E = {
     enter:  '.16,1,.3,1',      // fast attack, long settle: the default entrance
     enterSoft: '.22,.8,.24,1', // calmer entrance for editorial and luxury
+    land:   '.23,0,.19,1',     // short run-up, long glide: commonest strong curve in 1,605 measured AE files
+    easy:   '.33,0,.67,1',     // After Effects Easy Ease: small moves, breathing, draw-ons. Ends of a path only
     exit:   '.7,0,.84,0',      // accelerates away: always shorter than the entrance
     move:   '.65,0,.15,1',     // on-screen travel, point A to B
     snap:   '.85,0,.1,1',      // hard middle, reads as a cut
@@ -139,7 +141,7 @@
       await Promise.all([...fams].map(f => document.fonts.load(f, 'AaBb0\u20B1\u00F1').catch(() => {}))); await document.fonts.ready;
       await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
       const tl = gsap.timeline({ paused: true }); await build(tl); if (tl.duration() < RS.duration) tl.set({}, {}, RS.duration);
-      tl.eventCallback('onUpdate', () => runHooks(tl.time())); window.__timelines[RS.id] = tl; tl.totalTime(0.0001).totalTime(0); runHooks(0); dev(tl); return true; })().catch(e => { window.__rsError = String(e && e.stack || e); console.error(e); throw e; }); return window.__rsReady; };
+      tl.eventCallback('onUpdate', () => runHooks(tl.time())); window.__timelines[RS.id] = tl; tl.progress(1, true).progress(0, true).totalTime(0.0001).totalTime(0); runHooks(0); dev(tl); return true; })().catch(e => { window.__rsError = String(e && e.stack || e); console.error(e); throw e; }); return window.__rsReady; };
   const clips = () => RS._clips ||= [...document.querySelectorAll('[data-start][data-duration]')].filter(e => !e.hasAttribute('data-composition-id') && !/^(AUDIO)$/.test(e.tagName));
   const runHooks = t => { const fr = Math.floor(t * RS.fps + 1e-4); for (const h of window.__rsFrame) h(t, fr); for (const c of clips()) { const s = +c.dataset.start, on = t >= s - 1e-4 && t < s + +c.dataset.duration - 1e-4; c.style.visibility = on ? '' : 'hidden'; } };
   /* the renderer calls this; awaiting it guarantees the frame is fully painted */

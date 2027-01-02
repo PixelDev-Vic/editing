@@ -1,0 +1,239 @@
+<!doctype html><html lang="fil"><head><meta charset="utf-8"><title>Textured shapes</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:#2A1350;font-family:"Bowlby One"}
+.w{position:absolute;inset:0;overflow:hidden;will-change:transform}
+#root svg{position:absolute;left:0;top:0;overflow:visible}
+.l{position:absolute;inset:0}
+.cap{position:absolute;z-index:3;left:84px;top:276px;width:812px}
+.cap .ln{display:block;white-space:nowrap;line-height:.98;width:max-content;padding:0 .04em .06em 0}
+.cap .rs-c{transform-origin:50% 100%}
+</style></head><body>
+<div id="root" data-composition-id="textured-shapes" data-start="0" data-duration="12" data-width="1080" data-height="1920" data-fps="30" data-bpm="120"></div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script><script src="assets/grain.js"></script>
+<script>
+/* ======================= EDIT HERE ======================= */
+const CONTENT = {
+  // Three captions, one per scene. 'big' lines are sized to fill the width, 'small' lines are 118 px. One to three short lines each.
+  heat: [{ t: 'ang', small: true }, { t: 'init.' }],                       // English: so / hot.
+  mix:  [{ t: 'halo-halo', swap: true }, { t: 'muna.', small: true }],     // swap: the two halves trade places while the spoon stirs
+  cool: [{ t: 'ayan,', small: true }, { t: 'okay na.' }],                  // English: there, / all good.
+  // What falls into the glass, bottom to top (2 to 4 layers). shape: bean | cube | strip
+  layers: [
+    { shape: 'bean',  fill: '#E0432A', dark: '#8E1B22', light: '#FF9A6B' },
+    { shape: 'cube',  fill: '#1E9E7C', dark: '#0C5A4C', light: '#8FE3C2' },
+    { shape: 'strip', fill: '#FFB21E', dark: '#E0601A', light: '#FFE59A' },
+  ],
+  scoop: { fill: '#8A55E0', dark: '#42208C', light: '#C9A6FF' },
+  colour: { ink: '#2A1350', cream: '#FFF0D2', sun: '#FFB21E', coral: '#FF5A3C', ube: '#8A55E0', pandan: '#13836B', mint: '#8FDCC4' },
+  hot:  { bg: '#DE3F1E', bg2: '#EC5A2A', shade: '#B3261A', hills: ['#C23018', '#A3251B', '#841A1C', '#651425', '#4B1030'], glow: '#FF8A4A', rays: ['#FFD98E'], rayDark: '#FF8A2B', text: '#FFF0D2', textDark: '#FF9F5E' },
+  cold: { bg: '#8FDCC4', bg2: '#A9E8D3', shade: '#5FBDA4', hills: ['#4DB898', '#2F9C80', '#1F8069', '#156353', '#0E4A43'], glow: '#D9F7E4', rays: ['#8A55E0', '#FFF0D2', '#FF5A3C', '#13836B'], rayDark: '#42208C', text: '#2A1350', textDark: '#50309C' },
+};
+/* ========================================================= */
+const C = CONTENT.colour, { f } = RS, { P, lerp, clamp, smooth, ring, keys } = GK, TAU = Math.PI * 2, root = document.getElementById('root');
+const CX = 540, CY = 1105, R = 262, DA = TAU / 16, DROP = 2600;                   // sun centre, radius, angle per ray, how far the camera tilts down
+const add = (p, h) => { p.insertAdjacentHTML('beforeend', h); return p.lastElementChild; };
+const layer = (p, cls = 'l') => add(p, `<div class="${cls}"></div>`);
+const svg = (p, defs = '') => add(p, `<svg width="1080" height="1920" viewBox="0 0 1080 1920"><defs>${defs}</defs></svg>`);
+const live = (id, o) => GK.filter(id, o).replace('<filter ', '<filter data-live ');
+const A = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
+const ell = (x, y, a, b) => { const k = .5523; return `M${P(x - a, y)}C${P(x - a, y - b * k)} ${P(x - a * k, y - b)} ${P(x, y - b)}S${P(x + a, y - b * k)} ${P(x + a, y)} ${P(x + a * k, y + b)} ${P(x, y + b)} ${P(x - a, y + b * k)} ${P(x - a, y)}Z`; };
+const ez = n => gsap.parseEase(n);
+
+/* ---------- drawing ---------- */
+const hillBand = (cx, top, spread, bend, j, step, seed) => { const pts = []; for (let x = -60; x <= 1140; x += 75) { const q = (x - cx) / spread; pts.push([x, top + j * step + bend * (1 - 1 / (1 + q * q)) * 1.5 + 9 * Math.sin(x / 105 + j * 1.9 + seed)]); } return smooth(pts, false) + 'L1140 2040L-60 2040Z'; };
+const land = p => { const t = { tones: [{ dx: 0, dy: -16, blur: 12, c: p.glow, k: .74 }, { dx: 60, dy: 70, blur: 60, c: p.hills[4], k: .8 }], edge: 9 }; let s = '';
+  const H = (cx, top, spread, bend, n, step, seed, off) => { for (let j = 0; j < n; j++) s += `<path d="${hillBand(cx, top, spread, bend, j, step, seed)}" fill="${p.hills[Math.min(4, j + off)]}" filter="url(#t)"/>`; };
+  H(980, 1420, 330, 210, 3, 62, 1, 0);
+  s += `<g transform="translate(206 1478)"><path d="M-44 0V64M-14 0V70M18 0V70M46 0V64" stroke="${p.hills[4]}" stroke-width="9"/><path d="M-52 -46H54V8H-52Z" fill="${p.hills[3]}" filter="url(#h)"/><path d="M-22 -32H8V-8H-22Z" fill="${C.cream}"/><path d="M-92 -38C-50 -62 -22 -100 0 -136C24 -100 52 -62 94 -38C60 -28 -58 -28 -92 -38Z" fill="${C.sun}" filter="url(#h)"/></g>`;
+  H(160, 1530, 420, 190, 5, 66, 4, 1); return GK.sprite(1080, 1920, s, { t, h: { tones: [{ dx: 14, dy: 12, blur: 11, c: p.hills[3], k: 1 }], edge: 4 } }); };
+const sky = p => GK.sprite(1080, 1920, `<path d="M0 0H1080V1920H0Z" fill="${p.bg}" filter="url(#t)"/>`, { t: { tones: [{ dx: 120, dy: 160, blur: 130, c: p.shade, k: .78 }], edge: 0, box: [0, 0, 1080, 1920] } });
+
+/* one ray: a petal (m = 0) that can open into one arm of a spiral filling the frame (m = 1) */
+const arm = (i, a, len, wob) => { const L = [], Q = [], th0 = a.rot + i * DA, n = 12; for (let k = 0; k <= n; k++) { const u = .5 - .5 * Math.cos(k / n * Math.PI), r = Math.max(2, lerp(a.r0, a.r0 + len, u)); const w = a.w * (1 - .42 * u) * Math.sqrt(Math.max(0, 1 - Math.abs(2 * u - 1) ** (len > 400 ? 9 : 4.5))); const h = lerp(Math.min(w / r, DA * .5), DA / 2 * 1.05, a.m), th = th0 + a.tw * Math.log(1 + r / 260) + wob * u * u;
+    L.push([CX + Math.cos(th - h) * r * a.sx, a.cy + Math.sin(th - h) * r * a.sy]); Q.unshift([CX + Math.cos(th + h) * r * a.sx, a.cy + Math.sin(th + h) * r * a.sy]); } return smooth([...L, ...Q]); };
+
+/* a world = sky, heat rings, terraces, palm, sun and caption in one palette. The hot and the cool one share every curve, so a moving edge can recolour one into the other. */
+async function world(id, p, cap) { const el = layer(root, 'w'); el.id = id; el.append(await sky(p));
+  const rs = svg(el, live(id + 'R', { tones: [{ dx: 30, dy: 46, blur: 46, c: p.bg, k: 1.1 }], edge: 10, box: [-20, -20, 1120, 1560] })); const rings = add(rs, `<g filter="url(#${id}R)"><path fill="${p.bg2}" fill-rule="evenodd"/></g>`).firstChild;
+  const tl = await land(p);
+  const ps = svg(el, live(id + 'P', { tones: [{ dx: 9, dy: 10, blur: 9, c: p.hills[4], k: 1 }], edge: 5, box: [640, 1130, 440, 420] })); const palm = add(ps, `<g filter="url(#${id}P)"></g>`); const trunk = add(palm, `<path fill="none" stroke="${p.hills[3]}" stroke-width="19" stroke-linecap="round"/>`), fr = Array.from({ length: 8 }, () => add(palm, `<path fill="${id === 'hot' ? '#8E1D20' : '#13836B'}"/>`));
+  const ray = { tones: [{ dx: 15, dy: 17, blur: 15, c: p.rayDark, k: 1.02 }], edge: 7, box: [CX - 520, CY - 520, 1040, 1040] }, big = { tones: [{ dx: 40, dy: 50, blur: 44, c: '#1B0A3A', k: .8 }], edge: 9, box: [-30, -30, 1140, 1980] };
+  const shades = [p.rayDark, '#F2A65A', '#B3202E', '#0A4A42'];
+  const ss = svg(el, p.rays.map((c, i) => live(`${id}A${i}`, { ...ray, tones: [{ ...ray.tones[0], c: shades[i] }] }) + (id === 'cool' ? live(`${id}B${i}`, { ...big, tones: [{ ...big.tones[0], c: shades[i] }] }) : '')).join('')
+    + live(id + 'S', { tones: [{ dx: -34, dy: -38, blur: 34, c: '#FFE690', k: 1 }, { dx: 58, dy: 64, blur: 52, c: '#F4741C', k: 1.02 }, { dx: 20, dy: 26, blur: 26, c: '#D42F22', k: .86 }], edge: 9, box: [CX - 400, CY - 400, 800, 800] })
+    + live(id + 'F', { tones: [{ dx: 7, dy: 9, blur: 8, c: '#C2263A', k: 1 }], edge: 4, box: [-330, -330, 660, 660] }) + `<clipPath id="${id}E"><path/><path/></clipPath><clipPath id="${id}M"><path/></clipPath>`);
+  const armsG = p.rays.map((c, i) => add(ss, `<g fill="${c}" filter="url(#${id}A${i})"></g>`)), arms = Array.from({ length: 16 }, (_, i) => add(armsG[i % armsG.length], '<path/>'));
+  const body = add(ss, `<g filter="url(#${id}S)"><path id="${id}Body" fill="${C.sun}"/></g>`).firstChild;
+  const face = add(ss, '<g stroke-linecap="round" stroke-linejoin="round"></g>'); const ck = add(face, `<g filter="url(#${id}F)" fill="#FF7A4D"><path/><path/></g>`);
+  const eyeW = add(face, `<g fill="${C.cream}"><path/><path/></g>`), pup = add(face, `<g clip-path="url(#${id}E)" fill="${C.ink}"><circle r="25"/><circle r="25"/><circle r="7" fill="${C.cream}"/><circle r="7" fill="${C.cream}"/></g>`), lids = add(face, `<g fill="none" stroke="${C.ink}" stroke-width="13"><path/><path/></g>`), brow = add(face, `<g fill="none" stroke="${C.ink}" stroke-width="15"><path/><path/></g>`);
+  const mouth = add(face, `<path fill="${C.ink}" stroke="${C.ink}" stroke-width="13"/>`), inT = add(face, `<g clip-path="url(#${id}M)"><ellipse fill="#FF6F6A"/></g>`).firstChild, ton = add(face, `<g filter="url(#${id}F)"><path fill="#FF7F74"/></g>`).firstChild, crease = add(face, '<path fill="none" stroke="#C2263A" stroke-width="5"/>');
+  const clipE = ss.querySelectorAll(`#${id}E path`), clipM = ss.querySelector(`#${id}M path`);
+  el.append(tl, ps); const txt = caption(el, id, cap, p);
+  /* e = expression, a = arms, b = body {r, sx, sy, dy} */
+  const draw = (F, e, a, b, lens, wide) => { const q = (F / 60 % 1) * 2; let d = ''; for (let k = -1; k < 5; k++) { const r0 = Math.max(1, (2 * k + q) * 185 + 90), r1 = (2 * k + 1 + q) * 185 + 90; if (r1 > 2) d += ell(CX, CY, r0, r0) + ell(CX, CY, r1, r1); } A(rings, { d });
+    const sway = .05 * Math.sin(TAU * F / 120) + (b.wind || 0); const top = [838 + sway * 260, 1268]; A(trunk, { d: `M884 1530C872 1430 850 1360 ${P(...top)}` }); fr.forEach((x, i) => { const th = -Math.PI * (.03 + .94 * i / 7), flap = .1 * Math.sin(TAU * F / 90 - i * .8) + sway * 1.6, L = 150 - 22 * Math.abs(i - 3.5) / 3.5, c0 = Math.cos(th + flap), s0 = Math.sin(th + flap), tip = [top[0] + c0 * L * 1.05, top[1] + s0 * L * .62 + 64 + Math.abs(c0) * 22], mid = [top[0] + c0 * L * .6, top[1] + s0 * L * .86 - 26]; A(x, { d: `M${P(...top)}Q${P(mid[0], mid[1] - 15)} ${P(...tip)}Q${P(mid[0] - c0 * 12, mid[1] + 27)} ${P(...top)}Z` }); });
+    ss.style.zIndex = wide ? 2 : ''; const cy = CY + (b.dy || 0), aa = { ...a, cy, sx: lerp(b.sx, 1, a.m), sy: lerp(b.sy, 1, a.m) }; armsG.forEach((g, i) => { const w = wide ? `url(#${id}B${i})` : `url(#${id}A${i})`; if (g.getAttribute('filter') !== w) g.setAttribute('filter', w); });
+    arms.forEach((x, i) => { const L = lens(i), th = a.rot + i * DA; x.style.display = L < 4 ? 'none' : ''; A(x, { d: arm(i, aa, Math.max(4, L * (a.m > .01 ? 1 : 1 + .09 * Math.sin(TAU * F / 45 - 2 * th))), (1 - a.m) * (.085 * Math.sin(TAU * F / 45 - 2 * th - .9) + (b.drag || 0))) }); });
+    const rx = Math.max(1, b.r * b.sx), ry = Math.max(1, b.r * b.sy); A(body, { d: ell(CX, cy, rx, ry) }); const k = b.r / R; face.style.display = k < .25 ? 'none' : ''; A(face, { transform: `translate(${CX + (e.fx || 0)} ${cy + (e.fy || 0)}) scale(${(b.sx * k).toFixed(4)} ${(b.sy * k).toFixed(4)})` });
+    [-1, 1].forEach((s, i) => { const x = s * 94, y = e.eye, w = 50, u = e.up * 1.33, n = e.dn * 1.33; const E = `M${x - w} ${y}C${P(x - w * .9, y - u)} ${P(x + w * .9, y - u)} ${x + w} ${y}C${P(x + w * .9, y + n)} ${P(x - w * .9, y + n)} ${x - w} ${y}Z`; A(eyeW.children[i], { d: E }); A(clipE[i], { d: E }); A(pup.children[i], { cx: x + e.px, cy: y + e.py }); A(pup.children[i + 2], { cx: x + e.px - 8, cy: y + e.py - 9 });
+      A(lids.children[i], { d: `M${x - w} ${y}C${P(x - w * .9, y - u)} ${P(x + w * .9, y - u)} ${x + w} ${y}` }); const by = y - 62 - e.brow; A(brow.children[i], { d: `M${P(x - s * 30, by - e.tilt)}Q${P(x, by - 12)} ${P(x + s * 34, by + e.tilt)}` }); A(ck.children[i], { d: ell(s * 166, y + 92, 42 * e.cheek, 31 * e.cheek) }); });
+    const m = e.mw, mu = e.mu * 1.33, md = e.md * 1.33, h = m * e.mh, M = `M${-m} ${e.my}C${P(-h, e.my - mu)} ${P(h, e.my - mu)} ${m} ${e.my}C${P(h, e.my + md)} ${P(-h, e.my + md)} ${-m} ${e.my}Z`; A(mouth, { d: M }); A(clipM, { d: M }); A(inT, { cx: 0, cy: e.my + e.md + 14, rx: m * .74, ry: Math.max(0, e.md * .62) });
+    const t = e.ton; ton.parentNode.style.display = crease.style.display = t > .03 || e.lick > .03 ? '' : 'none'; if (e.lick > .03) { const s = e.ls, lx = s * m * .86, ly = e.my + e.md * (1 - s * s) * .98 - 15; A(ton, { d: ell(lx, ly, 36 * e.lick, 33 * e.lick) }); A(crease, { d: `M${P(lx, ly + 10 * e.lick)}L${P(lx + s * 3, ly - 8 * e.lick)}` }); } else { const ty = e.my + e.md * .52, tl = 20 + 74 * t, tw = 33; A(ton, { d: `M${-tw} ${ty}C${-tw} ${ty - 16} ${tw} ${ty - 16} ${tw} ${ty}L${P(tw + 3 + e.swing * .4, ty + tl * .6)}C${P(tw + 4 + e.swing, ty + tl * 1.16)} ${P(-tw - 4 + e.swing, ty + tl * 1.16)} ${P(-tw - 3 + e.swing * .4, ty + tl * .6)}Z` }); A(crease, { d: `M0 ${ty + 4}Q${P(e.swing * .2, ty + tl * .4)} ${P(e.swing * .6, ty + tl * .66)}` }); } };
+  return { el, draw, txt }; }
+
+function caption(parent, id, lines, p) { const big = lines.filter(l => !l.small).length; const fl = svg(parent, live(id + 'T', { tones: [{ dx: 9, dy: 13, blur: 11, c: p.textDark, k: .92 }], edge: 5 })); fl.style.width = fl.style.height = 0;
+  const cap = add(parent, `<div class="cap" style="color:${p.text};filter:url(#${id}T)"></div>`); const out = []; for (const l of lines) { const el = add(cap, `<span class="ln"></span>`); el.textContent = l.t; if (l.small) el.style.fontSize = '118px'; else RS.fit(el, 804, { max: big > 1 ? 190 : 372 }); if (l.small && el.scrollWidth > 804) RS.fit(el, 804); el.style.display = 'block'; out.push({ el, l, ch: RS.split(el, { by: 'char' }) }); }
+  out.all = out.flatMap(o => o.ch); return out; }
+
+RS.ready(async tl => { await document.fonts.load('100px "Bowlby One"');
+  CustomEase.create('ts.cam', '.5,0,.3,1'); CustomEase.create('ts.fall', 'M0,0 C0.4,0 0.72,0.44 1,1'); CustomEase.create('ts.surge', '.55,0,.45,1');
+  const K = (o, p, k, e) => keys(tl, o, p, k, e);
+  const cool = await world('cool', CONTENT.cold, CONTENT.cool), G = await glass(), front = svg(root, live('frontF', { tones: [{ dx: 0, dy: -18, blur: 14, c: '#FFF0A8', k: .9 }], edge: 10, box: [-30, -200, 1140, 2160] })), hot = await world('hot', CONTENT.hot, CONTENT.heat), wet = svg(root, live('wetF', { tones: [{ dx: 11, dy: 12, blur: 11, c: '#4FB6A0', k: 1.05 }], edge: 3, box: [-20, -20, 1120, 1960] }));
+  const crest = add(front, `<path fill="${C.sun}" filter="url(#frontF)"/>`), spit = Array.from({ length: 7 }, () => add(front, `<path fill="${C.sun}"/>`));
+  const water = add(wet, '<g fill="#DDF8EA" filter="url(#wetF)"></g>'), bead = add(water, '<path/>'), sweat = [0, 1, 2].map(() => add(water, '<path/>')), fly = Array.from({ length: 12 }, () => add(water, '<path/>'));
+
+  /* ---------- 1. HEAT (0-50): he pants, one bead of sweat leads the eye round the sun ---------- */
+  const cam = {}, drop = {}, hb = { r: R }, he = { eye: -44, up: 7, dn: 47, px: 0, py: 0, brow: 4, tilt: 13, cheek: 1, mw: 62, mu: 3, md: 60, mh: .55, my: 62, ton: .8, swing: 0, lick: 0, ls: 0 };
+  K(cam, 'y', [[0, 0], [43, 0], [50, -34, 'sine.out'], [80, DROP, 'ts.cam']]);
+  K(drop, 'a', [[0, -64], [5, -64], [19, -46, 'rs.swing'], [43, 90, 'power2.inOut']]); K(drop, 's', [[0, .32], [17, 1, 'rs.enterSoft'], [43, 1.16, 'none']]); K(drop, 'neck', [[0, 0], [30, 0], [48, 1, 'power2.in']]);
+  K(drop, 'y', [[0, 0], [48, 0], [75, 1, 'ts.fall']]);
+  K(he, 'look', [[0, 0], [43, 0], [49, 1, 'rs.enter']]);
+
+  /* ---------- 2. HALO-HALO (75-240) ---------- */
+  await G.play(tl, K, drop);
+
+  /* ---------- 3. SWIRL to GULP to SUN (240-310) ---------- */
+  const arms = { w: 36 }, ca = {}, cb = {}, ce = { brow: 0 }; const lens = Array.from({ length: 16 }, () => ({ v: 1300 }));
+  K(ca, 'rot', [[0, -165], [240, -165], [292, 0, 'power3.out']]); K(ca, 'tw', [[0, 2.5], [240, 2.5], [274, .1, 'rs.swing']]); K(ca, 'm', [[0, 1], [254, 1], [269, 0, 'power3.in']]); K(ca, 'r0', [[0, 0], [250, 0], [266, 150, 'power2.in'], [270, R + 14, 'rs.enter'], [284, R + 27, 'rs.swing']]);
+  tl.fromTo(lens, { v: 1300 }, { v: 40, duration: f(20), ease: 'power2.in', stagger: i => f((i * 5 % 16) * .1), immediateRender: false }, f(247));
+  tl.fromTo(lens, { v: 0 }, { v: i => i % 2 ? 92 : 152, duration: f(19), ease: 'rs.overBig', stagger: i => f((i * 7 % 16) * .42), immediateRender: false }, f(270));
+  K(cb, 'r', [[0, 0], [246, 0], [263, R * 1.09, 'rs.enter'], [268, R * 1.13, 'power2.out'], [272, R, 'power3.in']]);
+  K(ce, 'mw', [[0, 40], [240, 40], [258, 150, 'rs.swing'], [266, 168, 'sine.out'], [271, 40, 'power3.in'], [283, 92, 'rs.over'], [324, 92], [336, 46, 'rs.swing']]);
+  K(ce, 'mu', [[0, 40], [240, 40], [258, 148, 'rs.swing'], [266, 160, 'sine.out'], [271, 2, 'power3.in'], [282, -40, 'rs.over'], [322, -40], [334, 14, 'rs.swing']]); K(ce, 'md', [[0, 40], [240, 40], [258, 150, 'rs.swing'], [266, 164, 'sine.out'], [271, 2, 'power3.in'], [281, 44, 'rs.over'], [322, 44], [335, 16, 'rs.swing']]);
+  K(ce, 'mh', [[0, 1], [268, 1], [274, .55, 'rs.swing']]); K(ce, 'my', [[0, 0], [258, 20, 'none'], [271, 66, 'rs.swing'], [284, 58, 'rs.over']]); K(ce, 'eye', [[0, -190], [260, -190], [273, -44, 'rs.over']]);
+  K(ce, 'cheek', [[0, .6], [262, .6], [270, 1.75, 'rs.enter'], [281, 1.05, 'rs.over']]); K(ce, 'up', [[0, 36], [310, 36], [316, 46, 'rs.enter']]); K(ce, 'dn', [[0, -36], [310, -36], [317, 44, 'rs.enter']]); K(ce, 'px', [[0, 0], [318, 0], [325, -9, 'rs.enter'], [336, 9, 'rs.swing']]); K(ce, 'py', [[0, 8], [315, 8], [321, 22, 'rs.enter']]);
+  K(ce, 'tilt', [[0, -2], [320, -2], [330, 14, 'rs.enter']]); K(ce, 'brow', [[0, 14], [268, -2, 'none'], [280, 12, 'rs.over'], [318, 20, 'rs.enter'], [334, 8]]);
+  K(ce, 'lick', [[0, 0], [287, 0], [292, 1, 'rs.enter'], [303, 1], [308, 0, 'rs.exit']]); K(ce, 'ls', [[0, -.95], [288, -.95], [306, .95, 'rs.swing']]);
+  const bits = G.bits.map((c, i) => { const r = RS.rng(50 + i * 7), el = GK.copy(c); el.style.zIndex = 3; cool.el.append(el); return { el, a: i * 2.399 + r() * .4, r: 210 + 620 * Math.sqrt((i + .5) / G.bits.length), s: .9 + r() * .5, t0: 240 + r() * 5, t1: 259 + (i % 5) * 2.1, spin: r.range(-300, 300) }; });
+  const cc = cool.txt.all; cc.forEach((c, i) => { const b = c.getBoundingClientRect(), d = i * 1.15 + (i % 3) * .5; tl.fromTo(c, { x: CX - b.x - b.width / 2 }, { x: 0, duration: f(17), ease: 'rs.enter', immediateRender: true }, f(270 + d)).fromTo(c, { y: CY - 150 - b.y }, { y: 0, duration: f(21), ease: 'rs.over', immediateRender: true }, f(270 + d)).fromTo(c, { scale: 0 }, { scale: 1, duration: f(13), ease: 'rs.enterSoft', immediateRender: true }, f(270 + d)).fromTo(c, { rotation: (i % 2 ? 1 : -1) * 40 }, { rotation: 0, duration: f(25), ease: 'rs.over', immediateRender: true }, f(270 + d)); });
+
+  /* ---------- 4. HEAT CREEPS BACK (306-360): the rising edge recolours the same drawing, so the last frame is frame 0 ---------- */
+  const heat = {}; K(heat, 'y', [[0, 2080], [304, 2080], [322, 1610, 'rs.enterSoft'], [357, -190, 'ts.surge']]);
+
+  const wave = (y, F, ph, am) => { const p = []; for (let x = -60; x <= 1140; x += 60) p.push([x, y + am * Math.sin(x / 165 + F * .2 + ph) + am * .5 * Math.sin(x / 77 - F * .27 + ph * 2)]); return smooth(p, false); };
+  const beadShape = (x, y, s, n, ang = 0) => { const c = Math.cos(ang), q = Math.sin(ang), T = (a, b) => P(x + a * c - b * q, y + a * q + b * c), w = 25 * s * (1 - .14 * n), h = 27 * s, tp = h + n * 74 * s; return `M${T(0, -tp)}C${T(w * .28, -tp * .55)} ${T(w, -h * .5)} ${T(w, h * .12)}C${T(w, h * .72)} ${T(w * .55, h)} ${T(0, h)}C${T(-w * .55, h)} ${T(-w, h * .72)} ${T(-w, h * .12)}C${T(-w, -h * .5)} ${T(-w * .28, -tp * .55)} ${T(0, -tp)}Z`; };
+  const sr = RS.rng(31), spray = fly.map((_, i) => [(i - 5.5) * 2.5 + sr.range(-1.2, 1.2), 46 - Math.abs(i - 5.5) * 3 + sr.range(-9, 9), sr.range(0, 3), sr.range(.5, 1.25)]);
+  let was = -1;
+  RS.onFrame(t => { const F = t * 30; if (F === was) return; was = F; const end = F > 300, rot = TAU / 8 * F / 360, show = (e, v) => { e.style.display = v ? 'block' : 'none'; };
+    const pant = Math.sin(TAU * F / 12), breath = Math.sin(TAU * F / 72);
+    /* shared body so the hot and the cool sun line up under the rising edge */
+    const gulp = ring(F, [[272, .17]], 15, 9, 'cos'), surge = ring(F, [[344, -46]], 34, 15) + ring(F + 360, [[344, -46]], 34, 15);
+    show(hot.el, F < 81 || F >= 303); show(front, F >= 303); show(cool.el, F >= 239.5); show(G.el, F > 46 && F < 239.5); show(wet, F < 110);
+
+    if (F < 81 || F >= 303) { const sq = .012 * pant, cy = end ? 0 : cam.y; hot.el.style.transform = `translateY(${-cy}px)`; const d = (end ? -64 : drop.a) * Math.PI / 180, look = end ? 0 : he.look; Object.assign(he, { px: lerp(17 * Math.cos(d), 0, look), py: lerp(14 + 11 * Math.sin(d), 27, look), md: 52 + 11 * pant, ton: .8 + .16 * Math.sin(TAU * F / 12 - .9), swing: 7 * Math.sin(TAU * F / 24 - .6), brow: 3 + 3 * breath, fy: 5 * breath + cy * .004, fx: 4 * Math.cos(d) * (1 - look) });
+      hot.draw(F, he, { m: 0, tw: .1, rot, r0: R + 27, w: 36 }, { r: R, sx: 1 - sq + .02 * breath, sy: 1 + sq - .012 * breath, dy: surge, drag: -surge * .0016 }, i => i % 2 ? 92 : 152, false);
+      hot.txt.all.forEach((c, i) => { const q = TAU * F / 60 - i * .62; c.style.translate = `0 ${(9 * Math.sin(q) + surge * .5 - Math.max(0, cy) * .0011 * i * 16).toFixed(2)}px`; c.style.scale = `1 ${(1 + .05 * Math.sin(q - 1.1)).toFixed(4)}`; c.style.rotate = `${(1.1 * Math.sin(q - .5)).toFixed(2)}deg`; });
+      if (end) { const lvl = heat.y; hot.el.style.clipPath = `path('${wave(lvl + 74, F, 0, 26)}L1140 1960L-60 1960Z')`; A(crest, { d: wave(lvl, F, .7, 32) + 'L1140 1960L-60 1960Z' }); spit.forEach((s, i) => { const at = 318 + i * 4.6, x = F - at, px = 120 + (i * 389 % 860); const y0 = lvl + 30, k = x / 15; if (x < 0 || x > 16) return A(s, { d: '' }); A(s, { d: ell(px + (i % 2 ? 3 : -3) * x, y0 - 210 * 4 * k * (1 - k) * .7, 19 * (1 - k * .6), 19 * (1 - k * .6) * (1 + .5 * Math.abs(.5 - k))) }); }); } else hot.el.style.clipPath = 'none'; }
+
+    if (F < 110) { /* sweat, then the falling drop; camera and drop overlap so it is never parked */
+      const a = drop.a * Math.PI / 180, rr = R + 15, dy0 = drop.neck * 20; let x = CX + Math.cos(a) * rr, y = CY + surge + Math.sin(a) * rr + dy0; const v = clamp((F - 48) / 18); y += drop.y * (DROP + 1500 - CY - rr - 20) - cam.y; const wob = drop.y > 0 && drop.y < 1 ? Math.sin(F * 1.1) * .07 : 0;
+      show(bead, F < 75); A(bead, { d: beadShape(x, y, drop.s * (1 + .5 * v), drop.neck * .55 + v * 1.25, wob) });
+      sweat.forEach((s, i) => { const per = 45, u = ((F + i * 17) % per) / per, x0 = [-96, 22, 134][i], y0 = [-172, -206, -148][i]; const gone = F > 82; show(s, !gone && u < .96); A(s, { d: beadShape(CX + x0 * (1 + .1 * u), CY + y0 + surge - cam.y + 74 * u * u * u, .52 * Math.sin(Math.PI * Math.min(1, u * 1.05)), .25 + .5 * u) }); });
+      fly.forEach((s, i) => { const q = spray[i], x = F - 75.5 - q[2]; show(s, x > 0 && x < 34); const vx = q[0], v0 = q[1], X = CX + vx * 6 + vx * x, Y = 1462 - v0 * x + 1.75 * x * x, vy = -v0 + 3.5 * x; A(s, { d: beadShape(X, Y, q[3] * clamp(1.25 - x / 30), clamp(Math.hypot(vx, vy) / 46), Math.atan2(vy, vx) - Math.PI / 2) }); }); }
+
+    if (F > 46 && F < 239.5) G.draw(F, cam);
+
+    if (F >= 239.5) { const sm = ring(F, [[288, .02]], 40, 20), e = { ...ce, fx: 3 * Math.sin(TAU * F / 90) + ce.ls * 9 * ce.lick, fy: 5 * breath, ton: 0, swing: 0 }; const wide = ca.m > .02;
+      cool.draw(F, e, { m: ca.m, tw: ca.tw, rot: rot + ca.rot * Math.PI / 180, r0: ca.r0, w: 36 }, { r: cb.r, sx: 1 + gulp + .02 * breath + sm, sy: 1 - gulp * .9 - .012 * breath - sm, dy: surge + gulp * 90, drag: -surge * .0016 + ring(F, [[276, .2]], 22, 12), wind: ring(F, [[272, .24]], 40, 22) }, i => lens[i].v, wide);
+      bits.forEach(b => { const p = clamp((F - b.t0) / (b.t1 - b.t0)), r = b.r * (1 - p ** 2.1), on = F < b.t1; show(b.el, on); if (!on) return; const a = b.a + ca.rot * Math.PI / 180 * 1.12 + 2.6 * p * p, s = b.s * 1.9 * (1 - .78 * p ** 2.4); b.el.style.transform = `translate(${CX + Math.cos(a) * r - b.el.width / 2}px,${CY + Math.sin(a) * r - b.el.height / 2}px) rotate(${b.spin * p + a * 57}deg) scale(${s})`; });
+      cc.forEach((c, i) => { const q = TAU * F / 72 - i * .5; c.style.translate = `0 ${(5 * Math.sin(q) + surge * .5).toFixed(2)}px`; c.style.rotate = `${(1.2 * Math.sin(q - .6)).toFixed(2)}deg`; }); } });
+  GK.boil();
+  RS.music({ bed: 'pop', gain: -15 });
+  RS.sfx(f(46), 'pop-up', { gain: -14 }); RS.sfx(f(66), 'whoosh', { gain: -11 }); RS.sfx(f(75), 'impact-soft', { gain: -6 }); RS.sfx(f(82), 'pop-up', { gain: -12 });
+  RS.sfx(f(240), 'whoosh', { gain: -9 }); RS.sfx(f(270), 'reverse', { gain: -12 }); RS.sfx(f(272), 'thud', { gain: -7 }); RS.sfx(f(276), 'boing', { gain: -15 }); RS.sfx(f(297), 'swish', { gain: -14 }); RS.sfx(f(340), 'whoosh-slow', { gain: -11 }); RS.sfx(f(359), 'riser-short', { gain: -16 });
+});
+
+/* ---------- the glass scene ---------- */
+async function glass() { const el = layer(root, 'w'), zoom = layer(el); el.style.overflow = 'visible'; el.style.background = C.ink; zoom.style.transformOrigin = `${CX}px ${CY}px`;
+  const Y0 = 1500, YB = 1408, YR = 866, RM = 250, { layers } = CONTENT;
+  /* still art, baked once */
+  const over = c => { c.style.left = c.style.top = '-100px'; return c; };
+  const strata = [CONTENT.hot.hills[4], C.coral, C.sun, C.cream, C.mint, C.ube, C.ink].map((c, i) => { const p = []; for (let x = -60; x <= 1140; x += 80) p.push([x, 50 + i * 128 + 26 * Math.sin(x / 140 + i * 2.1) + 12 * Math.sin(x / 61 + i)]); return `<path d="${smooth(p, false)}L1140 1000L-60 1000Z" fill="${c}" filter="url(#t)"/>`; }).join('');
+  const st = await GK.sprite(1080, 900, strata, { t: { tones: [{ dx: 30, dy: 40, blur: 34, c: '#2A1350', k: .55 }], edge: 9 } }); st.style.top = '-880px';
+  const weave = []; for (let r = 0; r < 5; r++) for (let c = -2; c < 10; c++) { const x = c * 148 + r * 74 % 148, y = Y0 + 34 + r * 88; weave.push(`<path d="M${x} ${y + 38}L${x + 74} ${y}L${x + 148} ${y + 38}L${x + 74} ${y + 76}Z" fill="${r % 2 ? '#D9441F' : '#FF8A2B'}"/><path d="M${x + 44} ${y + 38}L${x + 74} ${y + 22}L${x + 104} ${y + 38}L${x + 74} ${y + 54}Z" fill="${r % 2 ? C.sun : C.ube}"/>`); }
+  zoom.append(over(await GK.sprite(1280, 2120, `<g transform="translate(100 100)"><path d="M-100 -100H1180V2020H-100Z" fill="${C.ink}"/><circle cx="540" cy="1090" r="452" fill="#442283" filter="url(#m)"/><path d="M-140 ${Y0 - 26}H1220V2060H-140Z" fill="#E8651F" filter="url(#b)"/><g filter="url(#b)">${weave.join('')}</g></g>`, { m: { tones: [{ dx: 110, dy: 130, blur: 90, c: C.ink, k: 1.15 }, { dx: -26, dy: -30, blur: 26, c: '#7A48CE', k: .8 }], edge: 10 }, b: { tones: [{ dx: 10, dy: 30, blur: 24, c: '#B3261A', k: .7 }], edge: 6 } })));
+  zoom.append(st);
+  const tone = (c, d = 9, b = 8) => ({ tones: [{ dx: -d * .8, dy: -d * .8, blur: b * .8, c: c.light, k: .95 }, { dx: d, dy: d * 1.1, blur: b, c: c.dark, k: 1.08 }], edge: 4 });
+  const art = { bean: [84, 62, `<path d="M10 34C8 12 32 4 48 10C68 16 78 30 72 44C66 58 40 56 26 54C16 52 11 46 10 34Z"`], cube: [78, 78, `<path d="M16 10L60 8Q70 9 70 19L68 60Q67 70 57 70L18 68Q8 67 9 57L9 20Q9 11 16 10Z"`], strip: [112, 62, `<path d="M8 20C30 2 82 0 104 22C108 30 104 36 96 36C76 26 44 26 24 42C10 46 2 30 8 20Z"`] };
+  const sprites = await Promise.all(layers.map(l => { const [w, h, d] = art[l.shape]; return GK.sprite(w, h, d + ` fill="${l.fill}" filter="url(#t)"/>`, { t: tone(l) }); }));
+  const buntS = svg(zoom, live('bu', { tones: [{ dx: 8, dy: 10, blur: 9, c: '#2A1350', k: .6 }], edge: 4, box: [-20, -20, 1120, 330] })), bunt = add(buntS, '<g filter="url(#bu)"></g>'), rope = [0, 1].map(() => add(bunt, `<path fill="none" stroke="${C.cream}" stroke-width="5"/>`)), flags = Array.from({ length: 24 }, (_, i) => add(bunt, `<path fill="${[C.coral, C.sun, C.mint, C.cream, C.ube][(i * 2 + (i > 11)) % 5]}"/>`));
+  const cup = layer(zoom); cup.style.transformOrigin = `540px ${Y0}px`;
+  const back = svg(cup, live('crF', { tones: [{ dx: 30, dy: 34, blur: 30, c: '#3FA593', k: 1.1 }, { dx: -16, dy: -16, blur: 14, c: '#FFFFFF', k: .9 }], edge: 9, box: [60, 560, 960, 1000] })); const cast = add(back, `<path fill="${C.ink}" opacity=".5"/>`); const wafer = await GK.sprite(70, 420, `<path d="M14 24Q35 8 56 24V396Q35 410 14 396Z" fill="#F0A93C" filter="url(#t)"/><path d="M14 70L56 40M14 130L56 100M14 190L56 160M14 250L56 220M14 310L56 280" stroke="#B5581B" stroke-width="7"/>`, { t: tone({ light: '#FFE3A0', dark: '#B5481B' }, 10, 9) });
+  const spoon = await GK.sprite(90, 760, `<path d="M30 36Q29 14 45 13Q61 14 60 36L55 130L53 590Q70 612 72 660Q70 724 45 726Q20 724 18 660Q20 612 37 590L35 130Z" fill="#CFEBE2" filter="url(#t)"/>`, { t: tone({ light: '#FFFFFF', dark: '#4FA090' }, 7, 6) });
+  cup.append(spoon, wafer); const liquid = add(back, `<g><path fill="#B5EAD9" filter="url(#crF)"/></g>`);
+  const inner = layer(cup), bands = svg(inner), band = layers.slice().reverse().map(l => add(bands, `<path fill="${l.dark}"/>`));
+  /* where each piece comes to rest */
+  const W = (y, g) => { const u = clamp((g.yb - y) / (g.yb - g.yr)); return g.S + (1 - g.fl) * (g.Rm - g.S) * (1 - (1 - u) ** 2.6) ** .64 + (g.Rm - g.S) * g.fl * u ** 1.5 + 10 * u ** 7; }; const rest = { S: 26, yb: YB, yr: YR, Rm: RM, fl: 0 }, top = 1078, lev = layers.map((_, i) => lerp(YB - 30, top, ((i + 1) / layers.length) ** .92)), pcs = [];
+  layers.forEach((l, j) => { const [w, h] = art[l.shape], r = RS.rng(20 + j), y0 = (j ? lev[j - 1] : YB - 6) - h * .44, y1 = lev[j] + h * .3, rows = Math.max(1, Math.round((y0 - y1) / (h * .76)) + 1); let n = 0; for (let k = 0; k < rows; k++) { const y = rows > 1 ? lerp(y0, y1, k / (rows - 1)) : y0, hw = W(y + h * .3, rest) - 12, c = Math.max(1, Math.round(2 * hw / (w * .95))); for (let i = 0; i < c; i++) { const s = clamp(2 * hw / (c * w * .9), .7, 1.06); pcs.push({ j, n: n++, x: CX + (c > 1 ? lerp(-hw + w * s * .44, hw - w * s * .44, i / (c - 1)) : 0), y: y + r.range(-7, 7), rot: r.range(-26, 26), s, w, h, seed: r() }); } } });
+  const nIn = layers.map((_, j) => pcs.filter(p => p.j === j).length); pcs.forEach(p => { p.el = GK.copy(sprites[p.j]); inner.append(p.el); p.at = 93 + p.j * (39 / layers.length) + 15 * (p.n / nIn[p.j]) ** .8 + (p.seed - .5); p.o = {}; });
+  const iceS = svg(inner, live('ice', { tones: [{ dx: 34, dy: 40, blur: 36, c: '#9C7BE0', k: 1.05 }, { dx: 10, dy: 14, blur: 13, c: '#6E49BF', k: .6 }], edge: 15, box: [200, 600, 680, 620] })), ice = add(iceS, '<path fill="#EFE9FF" filter="url(#ice)"/>'), fleck = Array.from({ length: 9 }, (_, i) => add(iceS, '<path fill="#B9A2EC"/>')), poolS = svg(inner, live('milk', { tones: [{ dx: 8, dy: 12, blur: 10, c: '#F2B56A', k: .95 }], edge: 5, box: [200, 560, 680, 640] })), pool = add(poolS, '<path fill="#FFF6E0" filter="url(#milk)"/>');
+  const fr = RS.rng(8), spots = Array.from({ length: 9 }, (_, i) => [lerp(-195, 195, (i * 4 % 9) / 8) + fr.range(-16, 16), 890 + (i * 5 % 9) * 20 + fr.range(-8, 8), fr.range(8, 17)]), chips = Array.from({ length: 16 }, (_, i) => add(iceS, '<path fill="#EFE9FF"/>'));
+  const sc = CONTENT.scoop, ube = await GK.sprite(250, 220, `<path d="M22 150C10 60 66 14 126 14C190 14 240 62 228 150C236 168 222 184 206 176C198 196 172 196 162 180C150 200 122 198 114 182C102 200 74 198 68 180C52 194 26 186 30 170C18 170 14 158 22 150Z" fill="${sc.fill}" filter="url(#t)"/>`, { t: { tones: [{ dx: -22, dy: -24, blur: 20, c: sc.light, k: 1 }, { dx: 32, dy: 34, blur: 28, c: sc.dark, k: 1.12 }], edge: 9 } });
+  const flan = await GK.sprite(230, 150, `<path d="M28 34L198 30Q206 30 208 40L222 122Q222 136 208 137L20 140Q6 139 8 126L20 42Q21 34 28 34Z" fill="#FFC14A" filter="url(#t)"/><path d="M26 30Q110 14 202 27Q212 30 213 46Q206 62 196 56Q186 48 178 66Q170 92 158 70Q148 54 132 58Q112 62 104 78Q94 96 84 72Q74 54 56 60Q36 78 24 56Q16 40 26 30Z" fill="#B5431B" filter="url(#u)"/>`, { t: tone({ light: '#FFE9A6', dark: '#E0701A' }, 14, 14), u: tone({ light: '#F0803A', dark: '#6E1A1C' }, 6, 6) });
+  const can = await GK.sprite(190, 240, `<g transform="translate(15 15)"><path d="M10 26Q80 2 150 26V182Q80 208 10 182Z" fill="${C.coral}" filter="url(#t)"/><path d="M10 62Q80 86 150 62V150Q80 174 10 150Z" fill="${C.cream}"/><circle cx="80" cy="116" r="25" fill="${C.sun}"/><path d="M80 82V74M80 158V150M114 116H122M46 116H38M104 92L110 86M104 140L110 146M56 92L50 86M56 140L50 146" stroke="${C.coral}" stroke-width="7" stroke-linecap="round"/><path d="${ell(80, 27, 70, 20)}" fill="#DDF8EA" filter="url(#t)"/><path d="${ell(38, 28, 9, 5)}${ell(122, 28, 7, 4)}" fill="${C.ink}"/><path d="M118 40Q140 36 150 30V182Q138 192 118 196Z" fill="${C.ink}" opacity=".16"/></g>`, { t: tone({ light: '#FF9A7A', dark: '#A3201F' }, 9, 9) });
+  cup.append(flan, ube); const milkS = svg(cup, live('milk2', { tones: [{ dx: 7, dy: 3, blur: 7, c: '#F2B56A', k: .9 }], edge: 4, box: [420, 540, 360, 300] })), milk = add(milkS, '<path fill="#FFF6E0" filter="url(#milk2)"/>'), mdrops = Array.from({ length: 6 }, () => add(milkS, '<path fill="#FFF6E0"/>'));
+  cup.append(can); const shine = svg(cup), edgeL = add(shine, `<path fill="none" stroke="#DDF8EA" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`), hi = [0, 1].map(() => add(shine, `<path fill="#FFFFFF"/>`));
+  const txt = caption(zoom, 'mix', CONTENT.mix, { text: C.cream, textDark: '#F29A5C' });
+  const g = {}, o = { ice: 0 }, S = {}, hits = [], big = [];
+  const outline = (q, inset = 0, open = false) => { const L = [], n = 9; for (let i = 0; i <= n; i++) { const y = lerp(q.yb - inset * 1.1, q.yr, i / n); L.push([Math.max(3, W(y, q) - inset), y]); } return L; };
+  const cupPath = q => { const L = outline(q), r = []; r.push([q.F, Y0], [q.F * .94, Y0 - 17], [lerp(q.S, q.F, .42), Y0 - 30], [q.S, Math.min(Y0 - 36, q.yb + 22)]); r.push(...L); const rim = [], tips = [.95, .5, .82, .42, 1.06, .58, .9], k = q.A / 215; tips.forEach((h, i) => { const u = (i + .5) / 7, x = lerp(q.Rm, -q.Rm, u) * (1 + .17 * k * h), y = q.yr - q.A * h, b = 15 * k * (.7 + h * .5), vx = lerp(q.Rm, -q.Rm, (i + 1) / 7); rim.push([x + b * .55, y + 62 * k * h], [x + b, y + 6 * k], [x, y - 18 * k], [x - b, y + 6 * k], [x - b * .55, y + 62 * k * h]); if (i < 6) rim.push([vx, q.yr + q.A * .3]); }); return smooth([...r, ...rim, ...r.slice().reverse().map(([x, y]) => [-x, y])].map(([x, y]) => [CX + x, y])); };
+  const bits = pcs.filter((p, i) => i % 2 === 0).map(p => sprites[p.j]).concat([ube, flan]);
+
+  async function play(tl, K, drop) {
+    /* splash: every measure of the silhouette has its own timing, so the crown never stops on its way to being a glass */
+    K(g, 'F', [[0, 30], [75, 30], [80, 310, 'rs.enter'], [95, 150, 'rs.swing'], [106, 166, 'rs.over']]); K(g, 'S', [[0, 24], [75, 24], [80, 150, 'power2.out'], [93, 22, 'rs.move'], [104, 26, 'rs.over']]); K(g, 'fl', [[0, 1], [82, 1], [100, 0, 'rs.swing']]); K(g, 'yr', [[0, Y0 - 8], [75, Y0 - 8], [85, 800, 'power2.out'], [101, YR, 'rs.swing']]); K(g, 'yb', [[0, Y0 - 4], [75, Y0 - 4], [82, 1450, 'power1.out'], [96, YB, 'rs.swing']]);
+    K(g, 'Rm', [[0, 40], [75, 40], [86, 300, 'power2.out'], [99, RM - 12, 'rs.swing'], [110, RM, 'rs.over']]); K(g, 'A', [[0, 0], [75, 0], [83, 215, 'power2.out'], [97, 0, 'rs.swing']]); K(g, 'solid', [[0, 1], [86, 1], [104, .2, 'rs.swing']]);
+    /* pieces: fall on gravity, meet the pile, give, settle turning */
+    for (const p of pcs) { K(p.o, 'y', [[0, -190], [p.at, -190], [p.at + 12, p.y, 'ts.fall']]); K(p.o, 'r', [[0, p.rot * 4 - 90], [p.at, p.rot * 4 - 90], [p.at + 19, p.rot, 'rs.enterSoft']]); hits.push([p.at + 12, 1]); }
+    layers.forEach((_, j) => { const a = 93 + j * (39 / layers.length); K(S, 'l' + j, [[0, 0], [a + 9, 0], [a + 27, 1, 'rs.enterSoft']]); RS.sfx(f(a + 13), j % 2 ? 'pop' : 'pop-down', { gain: -11 }); RS.sfx(f(a + 19), 'tick', { gain: -13 }); });
+    K(o, 'ice', [[0, 0], [136, 0], [157, 1, 'rs.over']]); K(o, 'ubeY', [[0, -420], [151, -420], [165, 0, 'ts.fall']]); K(o, 'ubeR', [[0, -50], [151, -50], [170, 0, 'rs.enterSoft']]); K(o, 'flanY', [[0, -460], [160, -460], [174, 0, 'ts.fall']]); K(o, 'flanR', [[0, 74], [160, 74], [180, 9, 'rs.enterSoft']]); K(o, 'wafY', [[0, -760], [174, -760], [185, 0, 'power3.in']]);
+    /* the can swings in on an arc (x, y and tilt end apart), pours, and swings out as the spoon comes down in its place */
+    K(o, 'canX', [[0, 480], [172, 480], [187, 0, 'rs.enterSoft'], [203, -10, 'none'], [217, 560, 'rs.exit']]); K(o, 'canY', [[0, -240], [172, -240], [184, 10, 'rs.enterSoft'], [203, 0, 'none'], [217, -150, 'power2.in']]); K(o, 'canR', [[0, 30], [172, 30], [189, -113, 'rs.over'], [202, -118, 'none'], [214, 10, 'rs.move']]);
+    K(o, 'head', [[0, 0], [184, 0], [192, 1, 'ts.fall']]); K(o, 'tail', [[0, 0], [202, 0], [211, 1, 'ts.fall']]); K(o, 'pool', [[0, 0], [190, 0], [224, 1, 'rs.enterSoft']]);
+    K(o, 'spY', [[0, -1100], [200, -1100], [212, 30, 'rs.exit'], [221, 0, 'rs.over']]); K(o, 'stir', [[0, 9], [211, 9], [218, -15, 'rs.swing'], [224, 16, 'power1.inOut'], [229, -17, 'power1.inOut'], [234, 19, 'power1.inOut'], [240, -24, 'power1.inOut']]);
+    K(o, 'z', [[0, 1], [80, 1], [200, 1.035, 'none'], [218, .985, 'rs.swing'], [240, 3.5, 'power4.in']]); K(o, 'zr', [[0, 0], [214, 0], [224, -3, 'sine.out'], [240, 42, 'power3.in']]);
+    big.push([75, 1.6], [165, 1.15], [174, .9], [185, .5], [212, .6]); RS.sfx(f(150), 'whoosh-airy', { gain: -15 }); RS.sfx(f(165), 'thud', { gain: -7 }); RS.sfx(f(174), 'pop-down', { gain: -8 }); RS.sfx(f(185), 'tick', { gain: -8 }); RS.sfx(f(193), 'whoosh-airy', { gain: -14 }); RS.sfx(f(212), 'ding', { gain: -15 }); for (const [n, v] of [[222, -17], [227, -15], [232, -13], [237, -11]]) RS.sfx(f(n - 3), 'swish', { gain: v });
+    /* caption: thrown up by the splash, letter by letter, each on an arc (x, y, size and turn all end at different times) */
+    txt.all.forEach((c, i) => { const b = c.getBoundingClientRect(), d = 78 + i * .95 + (i % 3) * .6; tl.fromTo(c, { x: (CX - b.x - b.width / 2) * .72 }, { x: 0, duration: f(20), ease: 'rs.enterSoft', immediateRender: true }, f(d)).fromTo(c, { y: 1420 - b.y }, { y: 0, duration: f(22), ease: 'rs.over', immediateRender: true }, f(d)).fromTo(c, { scale: 0 }, { scale: 1, duration: f(15), ease: 'rs.enterSoft', immediateRender: true }, f(d)).fromTo(c, { rotation: (i % 2 ? 1 : -1) * (50 + i * 6) }, { rotation: 0, duration: f(27), ease: 'rs.over', immediateRender: true }, f(d)); });
+    for (const L of txt) { const m = L.l.swap && /^(\S+?)([-\s])(\S+)$/.exec(L.l.t); if (!m) continue; const a = L.ch.slice(0, m[1].length), b = L.ch.slice(-m[3].length), box = s => [s[0].offsetLeft, s.at(-1).offsetLeft + s.at(-1).offsetWidth], [a0, a1] = box(a), [b0, b1] = box(b); L.sw = { a, b, da: b1 - a1, db: a0 - b0, h: b0 - a1, mid: L.ch[a.length], dm: (b1 - b0) - (a1 - a0), o: {} }; K(L.sw.o, 'p', [[0, 0], [211, 0], [235, 1, 'rs.swing']]); } }
+
+  function draw(F, cam) { el.style.transform = `translateY(${DROP - cam.y + ring(F, [[75, 20]], 7, 4)}px)`; zoom.style.transform = `rotate(${o.zr}deg) scale(${o.z})`;
+    const slosh = ring(F, big, 17, 13), st = F > 210 ? o.stir - 9 * clamp(1 - (F - 211) / 6) : 0, lag = st;
+    rope.forEach((r, k) => { const y = x => 20 + k * 74 + (k ? 96 : 120) * (1 - ((x - 540) / 620) ** 2) + 5 * Math.sin(TAU * F / 90 + k) - slosh * 7; const p = []; for (let x = -40; x <= 1120; x += 116) p.push([x, y(x)]); A(r, { d: smooth(p, false) }); for (let i = 0; i < 12; i++) { const x = -10 + i * 100 + k * 40, a = .16 * Math.sin(TAU * F / 72 - i * .62 - k) + ring(F - Math.abs(i - 5.5) * .7, big, 21, 16) * .22, yy = y(x), c = Math.cos(a), s = Math.sin(a), T = (u, v) => P(x + u * c - v * s, yy + u * s + v * c); A(flags[k * 12 + i], { d: `M${T(-33, 0)}L${T(33, 0)}L${T(0 + 10 * Math.sin(TAU * F / 72 - i * .62 - k - .9), 70)}Z` }); } });
+    cup.style.transform = `rotate(${(ring(F, big, 19, 14) * 1.5 + lag * .12).toFixed(3)}deg)`;
+    A(cast, { d: F < 75 ? '' : ell(CX + g.F * .55, Y0 + 20, g.F * 1.35, 17) }); A(liquid.firstChild, { d: cupPath(g) }); liquid.style.opacity = g.solid; const on = g.solid < .97; shine.style.opacity = clamp((1 - g.solid) * 1.25);
+    const In = outline(g, 15), clip = [[In[0][0] * .5, In[0][1] + 6], ...In]; inner.style.display = on ? '' : 'none'; if (on) inner.style.clipPath = `path('M${clip.map(([x, y]) => P(CX + x, y)).join('L')}L${P(CX + 420, g.yr - 30)}L${P(CX + 420, -300)}L${P(CX - 420, -300)}L${P(CX - 420, g.yr - 30)}L${clip.slice().reverse().map(([x, y]) => P(CX - x, y)).join('L')}Z')`;
+    /* contents: each layer hears the stir a little later than the one above it */
+    const shove = y => { const k = clamp((YB - y) / 420, .15, 1); return lag * 2.1 * k; };
+    band.forEach((b, k) => { const j = layers.length - 1 - k, v = S['l' + j], y = lerp(YB + 20, lev[j], v), am = 5 + 10 * Math.abs(slosh) + Math.abs(lag) * .8, p = []; for (let x = 260; x <= 820; x += 56) p.push([x, y + am * Math.sin(x / 62 + F * .22 + j * 2) + (x - CX) * lag * .006]); A(b, { d: v < .01 ? '' : smooth(p, false) + `L820 1440L260 1440Z` }); });
+    pcs.forEach(p => { const at = p.at + 12, sq = ring(F, [[at, .26]], 11, 6, 'cos'), later = ring(F - p.seed * 2, hits.filter(h => h[0] > at + 2 && h[0] < at + 30).slice(0, 6).map(h => [h[0], 2.2]).concat(big.slice(1).map(h => [h[0] + 1, h[1] * 7])), 12, 7); const gy = F < at ? 0 : -Math.abs(ring(F, [[at, 17]], 16, 5)); const sh = shove(p.y) * (1 + .3 * p.seed); p.el.style.display = F >= p.at - 1 ? '' : 'none'; p.el.style.transform = `translate(${(p.x + sh - p.w / 2).toFixed(2)}px,${(p.o.y + gy + Math.abs(later) * .8 + Math.abs(sh) * .22 * Math.sin(p.seed * 9 + F * .5) - p.h / 2).toFixed(2)}px) rotate(${(p.o.r + later * .7 + lag * (p.seed - .5) * 2.2).toFixed(2)}deg) scale(${(p.s * (1 + sq)).toFixed(4)},${(p.s * (1 - sq * .9)).toFixed(4)})`; });
+    /* ice */
+    const h = o.ice, press = ring(F, [[165, 17], [174, 12]], 18, 9, 'cos') * (F >= 165), yT = lerp(1110, 748, h) + press, wm = lerp(190, 262, clamp(h)), dent = clamp((F - 164) / 3) * 34, dent2 = clamp((F - 173) / 3) * 26, ix = lag * 1.9, pts = []; if (h > .005) { for (let i = 0; i <= 18; i++) { const q = i / 9 - 1, x = q * wm, y = yT + (lerp(20, 128, clamp(h))) * (1 - (1 - Math.min(1, Math.abs(q)) ** 2.3) ** .62) + 9 * Math.sin(i * 2.7) + dent * Math.exp(-(((x + 84) / 92) ** 2)) + dent2 * Math.exp(-(((x - 104) / 84) ** 2)); pts.push([CX + x + ix * (1 - i % 2 * .1), y]); } pts.push([CX + wm, 1140], [CX + wm * .4, 1098 + 6 * Math.sin(F * .2)], [CX - wm * .3, 1108 - 6 * Math.sin(F * .2)], [CX - wm, 1130]); } A(ice, { d: pts.length ? smooth(pts) : '' });
+    fleck.forEach((e, i) => { const [fx, fy, fs] = spots[i], x = CX + fx + ix, y = fy, s = clamp((h - .55) * 3) * fs; A(e, { d: `M${P(x - s, y - s * .2)}L${P(x + s * .3, y - s)}L${P(x + s, y + s * .7)}Z` }); });
+    chips.forEach((e, i) => { const at = 127 + i * 1.25, x = (F - at) / 13; if (x < 0 || x > 1) return A(e, { d: '' }); const X = CX - 190 + (i * 137 % 380), Y = lerp(-120, lerp(1030, 800, clamp((i - 3) / 12)), x * x * .7 + x * .3), a = i + x * 5, s = 15 + i % 4 * 5; A(e, { d: `M${[0, 1, 2, 3, 4].map(k => P(X + Math.cos(a + k * 1.256) * s * (k % 2 ? .75 : 1.1), Y + Math.sin(a + k * 1.256) * s)).join('L')}Z` }); });
+    /* toppings */
+    const u = ring(F, [[165, .3]], 13, 8, 'cos'), us = clamp((F - 151) / 14) * (F < 165 ? .14 : 0); ube.style.display = F > 150 ? '' : 'none'; ube.style.transformOrigin = '125px 190px'; ube.style.transform = `translate(${CX - 84 - 125 + ix * 1.1}px,${602 + o.ubeY * 2.1 + press * .9 + Math.abs(u) * 6 - Math.abs(ring(F, [[174, 15]], 20, 8))}px) rotate(${(o.ubeR - 7 + ring(F, [[174, 9]], 18, 10) + lag * .5).toFixed(2)}deg) scale(${1 + u - us * .5},${1 - u * .85 + us})`;
+    const fl = ring(F, [[174, .24]], 12, 10, 'cos'); flan.style.display = F > 159 ? '' : 'none'; flan.style.transformOrigin = '115px 140px'; flan.style.transform = `translate(${CX + 112 - 115 + ix * 1.25}px,${678 + o.flanY * 2.1 + press * .7}px) rotate(${(o.flanR + lag * .6).toFixed(2)}deg) skewX(${(ring(F, [[174, 15], [185, 7]], 11, 11) + lag * .6).toFixed(2)}deg) scale(${.98 + fl},${.98 - fl * .8})`;
+    wafer.style.display = F > 173 ? '' : 'none'; wafer.style.transformOrigin = '35px 400px'; wafer.style.transform = `translate(${CX - 92 - 35 + ix + o.wafY * .36}px,${548 + o.wafY}px) rotate(${-22 + ring(F, [[185, 9]], 10, 9) + lag * .4}deg)`;
+    spoon.style.display = F > 199 ? '' : 'none'; spoon.style.transformOrigin = '45px 640px'; spoon.style.transform = `translate(${CX + 62 - 45 + lag * 3 - o.spY * .36}px,${372 + o.spY}px) rotate(${(20 + lag * .8).toFixed(2)}deg)`;
+    /* milk: head falls, tail follows, so the stream is a shape that leaves as it came */
+    can.style.display = F > 171 && F < 220 ? '' : 'none'; can.style.transform = `translate(${CX + 262 - 95 + o.canX}px,${520 - 120 + o.canY + 5 * Math.sin(F * .45)}px) rotate(${(o.canR + 2.4 * Math.sin(F * .9)).toFixed(2)}deg)`;
+    const at = q => { const e = .0035 * Math.sin(q * 7 - F * .6) * 1100; return [lerp(738, CX + 22, q) + e * .5, 596 + 178 * q * q + e]; }; if (o.head > .01 && o.tail < .995) { const a = [], b = []; for (let i = 0; i <= 12; i++) { const q = lerp(o.tail, o.head, i / 12), [x, y] = at(q), [x2, y2] = at(q + .02), n = Math.atan2(y2 - y, x2 - x) + Math.PI / 2, w = (15 - 3 * q + 3 * Math.sin(q * 9 - F * .7)) * (o.head < 1 ? .6 + .6 * i / 12 : 1) * (o.tail > 0 ? Math.min(1, .3 + i / 4) : 1); a.push([x + Math.cos(n) * w, y + Math.sin(n) * w]); b.unshift([x - Math.cos(n) * w, y - Math.sin(n) * w]); } A(milk, { d: smooth([...a, ...b]) }); } else A(milk, { d: '' });
+    mdrops.forEach((e, i) => { const x = F - 191 - i * 2.9, n = (i % 2 ? 1 : -1) * (5 + i); if (x < 0 || x > 15) return A(e, { d: '' }); A(e, { d: ell(CX + 22 + n * x, 762 - 17 * x + 1.5 * x * x, 11 * (1 - x / 22), 11 * (1 - x / 22)) }); });
+    const q = o.pool; if (q > .01) { const w = 46 + 92 * q, p = [[-w, 0], [-w * .5, -24], [0, -28], [w * .55, -22], [w, 2]]; const dr = [[.8, 96, 0], [.42, 210, .12], [.08, 70, 0], [-.28, 160, .2], [-.7, 84, .05]]; dr.forEach(([x, l, d], i) => { const L = 30 + l * clamp((q - d) / (1 - d)), b = 15 + l * .025; p.push([w * x + b * .8, L * .45], [w * x + b, L - 8], [w * x, L + b * .8], [w * x - b, L - 8], [w * x - b * .8, L * .45]); if (i < 4) p.push([w * (x + dr[i + 1][0]) / 2, 20]); }); A(pool, { d: smooth(p.map(([x, y]) => [CX + 20 + x + ix * 1.1, 772 + y + press * .8])) }); } else A(pool, { d: '' });
+    /* glass edge and highlights */
+    const O = outline(g, 2); A(edgeL, { d: `M${O.slice().reverse().map(([x, y]) => P(CX - x, y)).join('L')}L${P(CX - g.S, Y0 - 32)}M${P(CX + g.S, Y0 - 32)}L${O.map(([x, y]) => P(CX + x, y)).join('L')}M${P(CX - g.F * .96, Y0 - 8)}L${P(CX + g.F * .96, Y0 - 8)}` }); hi.forEach((e, i) => { const a = [], b = [], y0 = i ? 1120 : 905, y1 = i ? 1175 : 1085; for (let k = 0; k <= 6; k++) { const y = lerp(y0, y1, k / 6), x = W(y, g) - 40, w = 11 * Math.sqrt(1 - (k / 3 - 1) ** 2 * .96); a.push([CX - x, y]); b.unshift([CX - x + w * 1.7, y]); } A(e, { d: smooth([...a, ...b]), opacity: .8 }); });
+    const duck = (txt.find(L => L.sw)?.sw.o.p) || 0; txt.forEach(L => { const s = L.sw, pp = s ? s.o.p : 0, base = L.ch.length; L.ch.forEach((c, i) => { let x = 0, y = s ? 0 : 74 * Math.sin(Math.PI * duck), r = 0; if (s) { const arc = Math.sin(Math.PI * pp); if (s.a.includes(c)) { x = s.da * pp; y = -arc * 128; r = arc * 10; } else if (s.b.includes(c)) { x = s.db * pp; y = arc * 58; r = -arc * 8; } else { x = s.dm * pp; r = 360 * pp; } } y += 4 * Math.sin(TAU * F / 72 - i * .55) - 13 * ring(F - Math.abs(i - base / 2) * .8, big.slice(1), 14, 8); c.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`; c.style.rotate = `${(r + 1.2 * Math.sin(TAU * F / 72 - i * .55 - .7)).toFixed(2)}deg`; }); }); }
+  return { el, play, draw, bits }; }
+</script></body></html>

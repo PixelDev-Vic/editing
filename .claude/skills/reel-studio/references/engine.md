@@ -28,6 +28,7 @@ Time: `f(12)` = 12 frames in seconds. `RS.beat(4)` = time of beat 4 at `data-bpm
 | Ease | Job |
 |---|---|
 | `rs.enter` / `rs.enterSoft` | arrive: fast attack, long settle |
+| `rs.land` / `rs.easy` | arrive with a short run-up and a visible glide / gentle small moves |
 | `rs.exit` | leave: accelerates, always shorter than the entrance |
 | `rs.move` / `rs.swing` | travel between two on-screen places |
 | `rs.snap`, `rs.push` | hard middle; joined scene push |

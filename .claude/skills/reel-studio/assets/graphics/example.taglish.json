@@ -1,0 +1,17 @@
+{
+  "handle": "@yourhandle",
+  "series": "Edit tayo",
+  "slides": [
+    { "type": "cover", "kicker": "Para sa mga nag-e-edit sa phone", "title": "Kaya pala *ini-skip* ang Reels mo", "sub": "7 mali sa edit, at paano ayusin", "image": { "src": "props/phone-cut.webp", "cutout": true, "alt": "Phone sa maliit na tripod" } },
+    { "type": "statement", "n": 1, "title": "Nag-*hello* ka muna", "body": "Logo, bati, tapos fade in? Wala na sila. Simulan mo sa resulta, sa tanong, o sa mismong problema." },
+    { "type": "comparison", "n": 2, "title": "Natatakpan ng *buttons* ang captions mo", "left": { "label": "Tago", "items": ["Pinakababa ng screen", "Kanang gilid, tabi ng likes", "Dulo sa taas"] }, "right": { "label": "Kita", "items": ["Gitna ng frame", "Naka-left, maiikling linya", "Na-check sa totoong phone"] } },
+    { "type": "number", "n": 3, "value": "20", "unit": "dB", "title": "Nilalamon ng music ang *boses* mo", "body": "Ayon sa guideline ng W3C, dapat 20 dB na mas mahina ang background kaysa sa boses. Mga apat na beses na mas mahina sa pandinig.", "source": "WCAG 2.2, criterion 1.4.7", "image": { "src": "props/mic-cut.webp", "cutout": true, "alt": "Mic" } },
+    { "type": "steps", "n": 4, "title": "Nag-cut ka kung kailan *tahimik* ang galaw", "items": ["Hanapin ang pinakamabilis na frame", "Doon ka mag-cut, hindi pagkatapos", "Gumagalaw na dapat ang next clip"], "image": { "src": "props/scissors-cut.webp", "cutout": true, "alt": "Gunting" } },
+    { "type": "image", "n": 5, "title": "Pare-pareho ang *layo* ng shots", "body": "Lumapit ka nang isang size, o umikot nang 30 degrees. Pag kaunti lang ang iba, mukhang nagkamali ka lang.", "caption": "Ito ang tinatawag na 30 degree rule", "image": { "src": "props/phone-set.jpg", "alt": "Phone sa maliit na tripod" } },
+    { "type": "quote", "quote": "Pag napansin nila ang cut, *napaaga* ka o nahuli", "by": "Idikit mo ’to sa tapat ng desk mo" },
+    { "type": "statement", "n": 6, "title": "Lahat ng salita may *effect*", "body": "Walang tatatak kung lahat sumisigaw. Isang salita lang bawat linya ang pagalawin mo. Yung iba, hayaan mong tahimik." },
+    { "type": "statement", "n": 7, "title": "Nagpapaalam ka pa sa *dulo*", "body": "Sa “thank you for watching” sila umaalis. Tumigil ka sa huling importanteng salita, o idugtong mo sa umpisa." },
+    { "type": "list", "title": "Bago ka mag-*export*", "items": ["Gets ang unang frame kahit naka-mute", "Walang natatakpang caption", "Mas mahina ang music sa boses", "Sa galaw tumatama ang cuts", "Iba-iba ang layo ng shots", "Isang malakas na salita lang", "Dugtong ang dulo sa simula"] },
+    { "type": "cta", "title": "I-*save* mo ’to bago ka mag-edit ulit", "body": "Tapos buksan mo yung huling Reel mo. Number 3 muna.", "action": "Save" }
+  ]
+}
