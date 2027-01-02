@@ -57,7 +57,9 @@ Fix every FAIL, understand every WARN, and open `review/motion-xray.png`.
 node SKILL/scripts/render.mjs <folder> --draft --out draft.mp4
 node SKILL/scripts/critic.mjs draft.mp4 --comp <folder> --loop
 ```
-If the piece has a camera, depth, layers or texture, also run `node SKILL/scripts/flicker.mjs draft.mp4 --out flicker.jpg`. It finds z-fighting, popping and shimmer, which still frames never show.
+If the piece has a camera, depth, layers or texture, also run `node SKILL/scripts/flicker.mjs draft.mp4 --out flicker.jpg`. It finds z-fighting, popping and shimmer, which still frames never show. Flags that sit only on a fast camera move or on words leaving are usually the move itself: open the heat map (`--map`) and eight frames in a row before deciding.
+
+Before any final render: `node SKILL/scripts/twice.mjs <folder>`. It draws each moment twice, arriving from different directions. If they differ, parts of the finished video will pop where the render workers meet.
 
 Then **open the images** in the order the critic prints. Follow `references/self-critique.md`: three worst moments first, each with a time and an exact fix. Fix, render only the part that changed (`--from 2 --to 4`), and compare with the previous version. Two or three rounds is normal. Stop when it passes and scores 80+, or when two rounds in a row stop helping.
 

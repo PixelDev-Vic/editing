@@ -55,12 +55,16 @@ Legends are told as legends ("raw", "may nagsasabing"): keep those words, they a
 ## 8. Building it
 - Long films: one shared clock file, one file per place, one file that decides who is on screen. Each place is a function that draws the whole frame for time `t`.
 - **No flicker.** Draw back to front in a fixed order. Repeated things keep a permanent index, and everything about them comes from that index. Nothing overlapping shares a depth. No per-frame randomness, no lines thinner than 1.5 px. In WebGL scenes also: near and far planes as tight as possible, `polygonOffset` or a real gap between coplanar surfaces, never two faces at the same depth.
+- **Clear the canvas every frame**, even when you think the picture covers it. A soft edge or a shifted layer lets the last frame show through, and the result then depends on the order frames were drawn in.
+- Every `fromTo` starts from the value the element already has at that time. Set that start state where the element first appears.
+- Brightening a whole shot is never free: check it again for strobing and blown-out light.
 - Movement through a world comes from a speed curve that is integrated into distance, so it can slow down and rush without ever jumping.
 - Sound: voice first, then one quiet bed of place (engine, room, crickets), then few cues. Taking a sound away (the crickets stop) is stronger than adding one.
 
 ## 9. Checks
 ```
-node SKILL/scripts/flicker.mjs draft.mp4 --out review/flicker.jpg     nothing may blink
+node SKILL/scripts/twice.mjs <folder>                                 every frame is always the same frame
+node SKILL/scripts/flicker.mjs draft.mp4 --map review/flicker.png     nothing may blink
 node SKILL/scripts/critic.mjs draft.mp4 --comp <folder> --loop        text, safe zones, still moments, sound
 ```
 Then watch the hand-overs as strips of consecutive frames, and read the whole film once with the sound off.
