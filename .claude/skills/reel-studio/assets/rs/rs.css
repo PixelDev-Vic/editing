@@ -1,0 +1,21 @@
+/* reel-studio base. Canvas-locked, no responsive layout: this is a film frame, not a web page. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000}
+body{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-kerning:normal}
+[data-composition-id]{position:relative;overflow:hidden;transform-origin:0 0}
+.fill{position:absolute;inset:0}
+.abs{position:absolute}
+.clip{will-change:transform,opacity}
+/* universal safe box for 1080x1920: clear of Reels, TikTok and Shorts interface */
+.safe{position:absolute;left:84px;right:192px;top:270px;bottom:480px}
+.safe-wide{position:absolute;left:84px;right:84px;top:270px;bottom:480px}
+/* split text */
+.rs-l{display:block}.rs-w{display:inline-block;white-space:pre}.rs-c{display:inline-block;white-space:pre}
+.rs-m{display:inline-block;overflow:hidden;vertical-align:top;padding:.12em .06em .18em;margin:-.12em -.06em -.18em}
+.rs-l>.rs-m{display:block}
+.rs-stroke{paint-order:stroke fill;-webkit-text-stroke-linejoin:round}
+.rs-over{position:absolute;inset:0;pointer-events:none}
+body.rs-dev [data-composition-id]{position:absolute;left:0;top:0}
+#rs-bar{position:fixed;left:0;right:0;bottom:0;height:34px;background:#000a;color:#fff;font:12px/34px ui-monospace,monospace;display:flex;gap:10px;padding:0 10px;z-index:99999}
+#rs-bar input{flex:1}
+#rs-bar button{all:unset;cursor:pointer;padding:0 6px}

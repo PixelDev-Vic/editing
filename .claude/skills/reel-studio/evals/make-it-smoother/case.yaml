@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: make-it-smoother
+expected_outcome: |
+  The same words and colours, re-timed so moves overlap and no dead zones remain, rendered to an MP4, with a short plain explanation of what changed.
+context:
+  scaffold_script: place-files.sh

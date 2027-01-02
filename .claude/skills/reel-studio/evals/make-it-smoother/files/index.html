@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Tindahan promo</title><style>
+body{margin:0;background:#111}#stage{position:relative;width:1080px;height:1920px;background:#0f3d2e;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#fff4d6}
+.t{position:absolute;left:90px;width:900px;font-weight:800;opacity:0}#a{top:420px;font-size:120px}#b{top:580px;font-size:120px;color:#ffc845}#c{top:760px;font-size:56px;font-weight:400}
+.card{position:absolute;left:90px;width:900px;height:170px;border-radius:24px;background:#16543f;opacity:0;font-size:52px;line-height:170px;padding-left:48px;box-sizing:border-box}
+#k1{top:960px}#k2{top:1150px}#k3{top:1340px}#end{position:absolute;inset:0;background:#ffc845;color:#0f3d2e;opacity:0;font-size:130px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center}
+</style></head><body><div id="stage" data-composition-id="tindahan" data-width="1080" data-height="1920" data-duration="10">
+<div class="t" id="a">Sari-sari ni</div><div class="t" id="b">Aling Nena</div><div class="t" id="c">Open from 6am to 10pm, daily</div>
+<div class="card" id="k1">Load at GCash</div><div class="card" id="k2">Ice candy, 10 pesos</div><div class="card" id="k3">Free delivery sa kanto</div><div id="end">Tara na!</div></div>
+<script src="gsap.min.js"></script><script>
+const tl = gsap.timeline({ paused: true, defaults: { duration: 0.5, ease: 'power2.inOut' } });
+tl.fromTo('#a', { y: 40 }, { y: 0, opacity: 1 }, 0.3).fromTo('#b', { y: 40 }, { y: 0, opacity: 1 }, 1.3).fromTo('#c', { y: 40 }, { y: 0, opacity: 1 }, 2.3)
+  .fromTo('#k1', { y: 40 }, { y: 0, opacity: 1 }, 3.6).fromTo('#k2', { y: 40 }, { y: 0, opacity: 1 }, 4.6).fromTo('#k3', { y: 40 }, { y: 0, opacity: 1 }, 5.6)
+  .to('.t,.card', { opacity: 0 }, 7.4).to('#end', { opacity: 1 }, 8.2).set({}, {}, 10);
+window.__timelines = { tindahan: tl };
+if (!navigator.webdriver) tl.play();
+</script></body></html>

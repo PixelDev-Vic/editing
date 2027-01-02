@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a33"/><stop offset=".55" stop-color="#2b333d"/><stop offset="1" stop-color="#15191f"/></linearGradient>
+<radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8fa3b3" stop-opacity=".46"/><stop offset=".45" stop-color="#62778a" stop-opacity=".26"/><stop offset="1" stop-color="#3a4652" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb066" stop-opacity=".8"/><stop offset=".4" stop-color="#e07a35" stop-opacity=".3"/><stop offset="1" stop-color="#c05a20" stop-opacity="0"/></radialGradient>
+<linearGradient id="slat" x1="0" x2="1"><stop offset="0" stop-color="#11151a"/><stop offset=".25" stop-color="#3c3a3a"/><stop offset=".8" stop-color="#2a2a2d"/><stop offset="1" stop-color="#0e1115"/></linearGradient>
+<linearGradient id="vf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0c0f" stop-opacity=".55"/><stop offset=".3" stop-color="#0a0c0f" stop-opacity="0"/><stop offset=".62" stop-color="#0a0c0f" stop-opacity="0"/><stop offset="1" stop-color="#07080a" stop-opacity=".92"/></linearGradient>
+<filter id="b6" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="b16" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1080" height="1920" fill="url(#w)"/>
+<!-- slatted acoustic panel, out of focus -->
+<g filter="url(#b6)"><rect x="-20" y="-20" width="318" height="1960" fill="#0d1014"/>
+<g fill="url(#slat)"><rect x="-14" y="-20" width="38" height="1960"/><rect x="34" y="-20" width="38" height="1960"/><rect x="82" y="-20" width="38" height="1960"/><rect x="130" y="-20" width="38" height="1960"/><rect x="178" y="-20" width="38" height="1960"/><rect x="226" y="-20" width="38" height="1960"/></g></g>
+<!-- shelf with books and a lamp -->
+<g filter="url(#b6)"><rect x="770" y="700" width="340" height="16" fill="#0f1317"/><rect x="770" y="1010" width="340" height="16" fill="#0f1317"/>
+<g><rect x="812" y="560" width="34" height="140" fill="#3f5263"/><rect x="850" y="530" width="28" height="170" fill="#8a3f2f"/><rect x="882" y="572" width="40" height="128" fill="#c8b48c"/><rect x="926" y="546" width="26" height="154" fill="#263240"/><rect x="960" y="590" width="22" height="118" fill="#5f6f7c" transform="rotate(-13 960 700)"/></g>
+<path d="M838 1010v-86q0-22 22-22h44q22 0 22 22v86z" fill="#1a2026"/><path d="M882 905c-58-60-84-96-70-138 42 12 62 52 68 92 8-54 30-96 76-112 10 52-18 104-66 158z" fill="#2f4a3f"/></g>
+<ellipse cx="560" cy="760" rx="600" ry="690" fill="url(#pool)"/>
+<!-- tube lamp -->
+<g><ellipse cx="1016" cy="380" rx="330" ry="470" fill="url(#warm)"/><rect x="1000" y="120" width="24" height="460" rx="12" fill="#ff9a4a" filter="url(#b16)"/><rect x="1003" y="130" width="18" height="440" rx="9" fill="#ffe2bd" filter="url(#b6)"/></g>
+<rect width="1080" height="1920" fill="url(#vf)"/>
+</svg>

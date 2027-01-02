@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kinetic flow</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+#root{background:var(--bg);color:var(--ink);font-family:Anton;text-transform:uppercase}
+.s,.cam{position:absolute;inset:0;overflow:hidden}.cam{overflow:visible}
+.stack{position:absolute;left:84px;width:804px;display:flex;flex-direction:column;align-items:flex-start}
+h1{font-weight:400;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+#a,#d{background:var(--bg)}#b{background:var(--hot)}#c{background:var(--ink);color:var(--bg)}
+.dot{position:absolute;border-radius:50%;background:var(--hot);width:300px;height:300px;left:610px;top:150px}
+#bar{position:absolute;left:84px;width:804px;height:26px;background:var(--ink)}
+#sub{position:absolute;left:86px;width:800px;font:700 76px/1.08 "Familjen Grotesk";text-transform:none;letter-spacing:-.02em}
+.row{position:absolute;left:0;white-space:nowrap;line-height:1;color:var(--deep);will-change:transform}.row b{font-weight:400;margin-right:.14em}.row .lead{color:var(--bg)}
+</style></head><body>
+<div id="root" data-composition-id="kinetic-flow" data-start="0" data-duration="8.5" data-width="1080" data-height="1920" data-fps="30" data-bpm="120">
+  <section class="s" id="a"><div class="cam" id="camA"><div class="dot" id="dot" data-deco></div><div class="stack" id="hook"></div></div></section>
+  <section class="s" id="b"><div class="cam" id="camB"><div id="bar" data-deco></div><div class="stack" id="turn"></div><p id="sub"></p></div></section>
+  <section class="s" id="c"><div class="cam" id="camC"></div></section>
+  <section class="s" id="d"></section>
+</div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+const CONTENT = {
+  hook: ['Motion', 'never', 'stops'],       // 2-4 short lines; line 1 is readable on frame 0
+  accent: 1,                                // which hook line catches the colour
+  turn: ['It hands', 'off.'],               // 1-3 lines
+  sub: 'No gaps.<br>No dead stops.',        // one plain sentence, or ''
+  wall: 'Flow',                             // one word, 3-7 letters, fills the screen at the peak
+  colors: { bg: '#f3ead7', ink: '#171310', hot: '#ff4b1f', deep: '#1d3bff' },
+  music: 'house',                           // generated bed, or { src: 'track.mp3', start: 12 }
+};
+const { f } = RS;
+RS.ready(tl => {
+  const C = CONTENT, root = document.querySelector('#root'), $ = s => document.querySelector(s);
+  for (const [k, v] of Object.entries(C.colors)) root.style.setProperty('--' + k, v);
+  /* every line is fitted to the same width, then the whole stack is scaled down only if it is too tall */
+  const stack = (sel, lines, top, maxH) => { const box = $(sel); box.style.top = top + 'px'; const hs = lines.map(t => { const h = document.createElement('h1'); h.innerHTML = t; box.append(h); return h; }); RS.fit(hs, 780, { max: 600 }); const H = box.offsetHeight, k = Math.min(1, maxH / H); if (k < 1) hs.forEach(h => h.style.fontSize = parseFloat(h.style.fontSize) * k + 'px'); return { hs, bottom: top + box.offsetHeight }; };
+  const A = stack('#hook', C.hook, 376, 1000), B = stack('#turn', C.turn, 372, C.sub ? 850 : 1040);
+  const split = el => RS.split(el, { by: 'char', mask: true }), hook = A.hs.map((h, i) => i ? split(h) : h), turn = B.hs.map(split);
+  $('#bar').style.top = '322px'; $('#sub').innerHTML = C.sub; $('#sub').style.top = B.bottom + 22 + 'px'; const sub = C.sub ? RS.split('#sub', { by: 'word', mask: true }) : [];
+  const rise = (els, at, d = 22, amt = f(7)) => tl.fromTo(els, { yPercent: 150, rotation: 6 }, { yPercent: 0, rotation: 0, duration: f(d), ease: 'rs.land', stagger: RS.stag(amt, .7) }, at);
+
+  // A. Frame 0 is already mid-move: line one readable, line two halfway up, the dot falling in.
+  RS.push(tl, '#camA', { at: 0, dur: 2.5, from: 1, to: 1.05 });
+  tl.fromTo('#dot', { x: -420, scale: .7 }, { x: 0, scale: 1, duration: f(26), ease: 'rs.enter' }, 0).fromTo('#dot', { y: -150 }, { y: 0, duration: f(20), ease: 'bounce.out' }, 0);
+  tl.fromTo(hook[1], { yPercent: i => 30 + i * 26, rotation: i => 1 + i }, { yPercent: 0, rotation: 0, duration: f(18), ease: 'rs.enter', stagger: f(.8) }, 0);
+  hook.slice(2).forEach((h, i) => rise(h, f(3 + i * 6), 24));                                     // starts while line two is still landing
+  tl.to('#dot', { x: -250, y: 1290, scale: .62, duration: f(25), ease: 'rs.move' }, f(19));          // travel keeps the middle alive
+  const acc = C.hook[C.accent] && hook[C.accent]; if (acc) tl.to(acc, { color: C.colors.hot, duration: f(8), stagger: f(1.5), ease: 'none' }, f(30));
+  tl.to('#dot', { scale: 11, duration: f(17), ease: 'rs.exit' }, RS.beat(4) - f(12));               // the dot becomes scene B
+  // B. Picks up that growth: the camera is still travelling when the type climbs in.
+  tl.fromTo('#b', { autoAlpha: 0 }, { autoAlpha: 1, duration: f(1), ease: 'none' }, RS.beat(4) + f(3)).set('#a', { autoAlpha: 0 }, RS.beat(4) + f(5));
+  RS.push(tl, '#camB', { at: RS.beat(4), dur: 3.3, from: 1.07, to: 1 });
+  tl.fromTo('#bar', { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: f(20), ease: 'rs.enter' }, RS.beat(4) + f(2));
+  turn.forEach((h, i) => rise(h, RS.beat(4) + f(-1 + i * 8), 22 + i * 4, f(7)));
+  if (sub.length) tl.fromTo(sub, { yPercent: 150 }, { yPercent: 0, duration: f(20), ease: 'rs.land', stagger: RS.stag(f(8), .8) }, RS.beat(5) + f(13));
+  tl.to('#bar', { y: B.bottom + (C.sub ? 216 : 30) - 322, scaleX: .3, duration: f(26), ease: 'rs.move' }, RS.beat(5) + f(2));    // sweeps down through the type: the sentence rises in its wake
+  tl.to('#bar', { scaleX: 1, duration: f(32), ease: 'rs.swing' }, RS.beat(7));               // second event, so the reading hold stays alive
+  RS.handoff(tl, '#b', '#c', RS.beat(10), { axis: 'y', dir: -1 });
+  // C. The peak: one word fills the screen, rows shoot in from both sides and never quite stop.
+  const probe = document.createElement('h1'); probe.textContent = C.wall; $('#camC').append(probe); const size = Math.min(470, RS.fit(probe, 770, { max: 470 })[0]); probe.remove();
+  const gap = size * 1.06, n = Math.ceil(1920 / gap) | 1, rows = Array.from({ length: n + (n % 2 ? 0 : 1) }, (_, i) => { const d = document.createElement('div'); d.className = 'row'; d.style.cssText = `font-size:${size}px;top:${900 - size / 2 + (i - (n - 1) / 2) * gap}px`; const mid = i === (n - 1) / 2; d.innerHTML = Array.from({ length: 5 }, (_, k) => `<b ${mid && k === 2 ? 'class="lead"' : 'data-deco'}>${C.wall}</b>`).join(''); $('#camC').append(d); return { d, mid, i }; });
+  const word = rows[0].d.children[1].offsetLeft - rows[0].d.children[0].offsetLeft, home = 84 - word * 2;
+  rows.forEach(({ d, mid, i }) => { const s = i % 2 ? 1 : -1, off = Math.abs(i - (n - 1) / 2); tl.fromTo(d, { x: home + s * word * .95 }, { x: mid ? home : home - s * word * .22, duration: mid ? f(30) : 2.9, ease: mid ? 'rs.enter' : RS.live(.3, .28) }, RS.beat(10) - f(3) + f(off * 2)); });
+  const from = i => Math.abs(i - (n - 1) / 2), others = rows.filter(r => !r.mid).map(r => r.d);
+  tl.to(rows.map(r => r.d), { skewX: -9, duration: f(13), ease: 'rs.easy', stagger: i => f(from(i) * 2.5) }, RS.beat(11) + f(4)).to(rows.map(r => r.d), { skewX: 0, duration: f(17), ease: 'rs.over', stagger: i => f(from(i) * 2.5) }, RS.beat(12) + f(1));   // a lean runs outward from the centre
+  tl.to(others, { y: i => { const r = rows.filter(r => !r.mid)[i].i; return (r < (n - 1) / 2 ? -1 : 1) * 34; }, duration: f(22), ease: 'rs.over', stagger: i => f((from(rows.filter(r => !r.mid)[i].i) - 1) * 3) }, RS.beat(13) + f(2));   // neighbours flinch after the punch
+  tl.to('.row .lead', { scale: 1.07, transformOrigin: '0 50%', duration: f(20), ease: 'rs.over' }, RS.beat(13)).to('.row .lead', { color: C.colors.hot, duration: f(3), ease: 'none' }, RS.beat(13));
+  tl.to('#camC', { y: 46, duration: f(16), ease: 'rs.easy' }, RS.beat(14) + f(4));                 // wind-up before the last push
+  // D is a snapshot of frame 0, so the last push lands exactly where the reel restarts.
+  RS.handoff(tl, '#c', '#d', RS.duration - f(13), { axis: 'y', dir: -1, dur: 21 });
+  $('#d').innerHTML = $('#a').innerHTML.replace(/ id="[^"]*"/g, '');
+  RS.boil('#dot', { fps: 10, px: .8, deg: 0 }); RS.grain({ amount: .1 });
+  RS.music(typeof C.music === 'string' ? { bed: C.music, gain: -9 } : C.music);
+  RS.sfx(f(7), 'pop', { gain: -10 }); RS.sfx(f(36), 'swish', { gain: -14 }); RS.sfx(RS.beat(4), 'whoosh', { gain: -8 }); RS.sfx(RS.beat(10), 'whoosh', { gain: -7 }); RS.sfx(RS.beat(10) + f(4), 'impact', { gain: -6 }); RS.sfx(RS.beat(13), 'snap', { gain: -8 }); RS.sfx(RS.duration - f(13), 'whoosh', { gain: -10 });
+});
+</script></body></html>

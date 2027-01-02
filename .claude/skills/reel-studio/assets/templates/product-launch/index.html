@@ -1,0 +1,274 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Product launch</title>
+<link rel="stylesheet" href="rs/fonts/fonts.css"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="rs/rs.css">
+<style>
+:root{--ground:#e7e9ea;--screen:#f4f5f5;--card:#fff;--ink:#121315;--dim:#6b7075;--line:#dfe2e3;--off:#d3d7d9;--hot:#ffc21a}
+#root{background:var(--ground);color:var(--ink);font-family:Geist,"Familjen Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em}
+.b{position:absolute;left:0;top:0;transform-origin:0 0}
+/* ---- the app, in points (430 x 932). The camera scales it, so it stays vector-sharp in a macro shot ---- */
+#lens{position:absolute;inset:0;perspective:2600px;perspective-origin:50% 42%}
+#tilt{position:absolute;inset:0;transform-origin:50% 55%}
+#world{position:absolute;left:0;top:0;width:430px;height:932px;transform-origin:0 0}
+#phone{position:absolute;left:-11px;top:-11px;width:452px;height:954px;border-radius:66px;background:#101113;box-shadow:0 0 0 1.5px #3c3f43,0 50px 90px -20px rgba(18,19,21,.38),0 14px 26px rgba(18,19,21,.16)}
+#screen{position:absolute;inset:0;border-radius:55px;background:var(--screen);overflow:hidden}
+#screen>*{position:absolute}
+.status{left:0;right:0;top:0;height:52px}
+.status b{position:absolute;left:36px;top:18px;font-size:16px;font-weight:600}
+.status i{position:absolute;right:34px;top:20px;width:25px;height:12px;border:1.5px solid var(--ink);border-radius:3.5px}.status i::after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:var(--ink);border-radius:1px}
+.status u{position:absolute;right:68px;top:20px;width:18px;height:12px;background:linear-gradient(90deg,var(--ink) 3px,transparent 3px) 0 100%/5px 100%;clip-path:polygon(0 60%,100% 0,100% 100%,0 100%)}
+.cam-hole{left:205px;top:16px;width:20px;height:20px;border-radius:50%;background:#101113}
+.back{left:22px;top:66px;width:38px;height:38px;border-radius:50%;background:var(--card)}.back svg{position:absolute;inset:0}
+.nav{left:72px;top:74px;font-size:19px;line-height:22px;color:var(--dim);white-space:nowrap}
+.card{background:var(--card);border-radius:30px}
+#mode{left:16px;top:122px;width:398px;height:196px}
+.mode{position:absolute;left:0;top:0;width:398px;height:196px}
+.mode h2{position:absolute;left:22px;top:20px;font-size:40px;line-height:44px;font-weight:700;letter-spacing:-.045em;white-space:nowrap}
+.mode p{position:absolute;left:24px;top:66px;font-size:16.5px;line-height:22px;font-weight:500;color:var(--dim);white-space:nowrap;letter-spacing:-.015em}
+.tog{position:absolute;left:22px;top:112px;width:104px;height:60px;border-radius:30px;background:var(--off);overflow:hidden}
+.tog .fill{position:absolute;left:0;top:0;height:60px;border-radius:30px;background:var(--hot)}
+.tog .thumb{position:absolute;top:5px;height:50px;border-radius:25px;background:#fff;box-shadow:0 2px 5px rgba(18,19,21,.22)}
+.state{position:absolute;left:138px;top:112px;height:60px;width:90px;overflow:hidden;font-size:21px;line-height:60px}
+.state span{position:absolute;left:0;top:0;white-space:nowrap}
+#tile{left:16px;top:330px;width:398px;height:176px;border-radius:30px;background:var(--ink);color:#fff}
+#tile .lbl{position:absolute;left:24px;top:22px;letter-spacing:-.05em;line-height:1;font-weight:600}
+#tile svg{position:absolute;right:26px;bottom:24px;width:62px;height:62px}
+.sec{left:38px;top:530px;font-size:17px;color:var(--dim)}
+.ppl{left:38px;top:562px;display:flex;gap:16px}.ppl div{width:74px;text-align:center;font-size:15px;font-weight:500}.ppl .av{width:74px;height:74px;margin-bottom:6px}
+.rowsk{left:16px;top:690px;width:398px;height:74px;border-radius:24px;background:var(--card)}.rowsk span{position:absolute;left:22px;top:24px;font-size:18px;color:var(--dim);font-weight:500}.rowsk b{position:absolute;right:22px;top:23px;font-size:20px}
+#shot{left:0;top:0;width:430px;height:932px;object-fit:cover}
+.av{border-radius:50%;overflow:hidden;display:block}.av svg{display:block;width:100%;height:100%}
+/* ---- full-frame pieces, in canvas px ---- */
+.hl{position:absolute;left:84px;top:292px;width:804px;font-size:128px;line-height:1;letter-spacing:-.05em;font-weight:600;text-wrap:balance;transform-origin:0 0}
+#ink{background:var(--ink);overflow:hidden}
+.w{color:#fff}
+#sheet{background:#fff;color:var(--ink)}
+#sheet .hd,#sheet .ft{position:absolute;left:0;width:720px;font-family:"JetBrains Mono";letter-spacing:-.04em;font-weight:500;color:#33363a}
+#sheet .hd{top:52px;text-align:center;font-size:38px;line-height:52px}#sheet .hd b{font-weight:700;font-size:48px;color:var(--ink)}
+#sheet .ft{font-size:46px;line-height:60px;padding:0 48px}#sheet .ft b{float:right;font-weight:700}
+.dash{position:absolute;left:48px;width:624px;height:4px;background:repeating-linear-gradient(90deg,#9a9fa3 0 14px,transparent 14px 26px)}
+.zig{position:absolute;left:0;width:100%;height:20px;background:conic-gradient(from 135deg at 50% 0,#fff 90deg,#0000 0) 0 0/40px 20px}
+.item{position:absolute;left:0;top:0;white-space:nowrap}
+.mono{font-family:"JetBrains Mono";font-weight:500;letter-spacing:-.04em;font-size:46px;line-height:60px;color:#33363a}
+.nm{font-size:56px;line-height:60px;letter-spacing:-.04em;transform-origin:0 0}
+.pr{font-size:42px;line-height:50px;letter-spacing:-.03em;font-weight:500;color:var(--dim);transform-origin:0 0;font-variant-numeric:tabular-nums}
+.mark{position:absolute;left:0;top:0;background:var(--hot);transform-origin:0 50%}
+.rule{position:absolute;background:var(--line);height:3px;transform-origin:0 50%}
+#scan{background:var(--hot);height:12px;border-radius:6px}
+#demo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#btn{background:var(--hot);overflow:hidden}
+#btnT{white-space:nowrap;font-size:64px;line-height:140px;letter-spacing:-.04em;color:var(--ink)}
+.tile{overflow:hidden}
+#finger{width:104px;height:104px;margin:-52px 0 0 -52px;transform-origin:50% 50%}
+#finger i{position:absolute;inset:0;border-radius:50%;background:rgba(122,128,134,.5);border:6px solid #fff;box-shadow:0 12px 34px rgba(18,19,21,.28)}
+#ring{width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:6px solid #fff;transform-origin:50% 50%}
+.amt{font-size:46px;line-height:56px;letter-spacing:-.035em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#total b{position:absolute;left:32px;font-size:92px;line-height:96px;letter-spacing:-.055em;font-weight:700;white-space:nowrap}
+#total span{position:absolute;left:34px;font-size:40px;line-height:46px;font-weight:500;color:var(--dim);letter-spacing:-.025em}
+#total{--p:0}.mini{position:absolute;left:34px;right:34px;top:226px;height:260px;background:#e9ebec}.mini .zig{top:-19px;background:conic-gradient(from 135deg at 50% 0,#e9ebec 90deg,#0000 0) 0 0/40px 20px}.mini i,.mini u{position:absolute;left:24px;height:16px;border-radius:8px;background:#aeb4b8}.mini u{left:auto;right:24px;width:58px;background:var(--hot)}
+#word{font-size:250px;letter-spacing:-.065em;line-height:1;font-weight:700;white-space:nowrap}
+#tag{font-size:64px;line-height:1.08;letter-spacing:-.04em;width:760px;font-weight:600}
+#cta{background:var(--ink);color:#fff;border-radius:60px;height:112px;line-height:112px;padding:0 48px;font-size:50px;letter-spacing:-.03em;white-space:nowrap}
+</style></head><body>
+<div id="root" data-composition-id="product-launch" data-start="0" data-duration="14" data-width="1080" data-height="1920" data-fps="30" data-bpm="120"></div>
+<script src="rs/vendor/gsap.min.js"></script><script src="rs/vendor/CustomEase.min.js"></script><script src="rs/rs.js"></script>
+<script>
+/* ================= EDIT HERE ================= */
+const CONTENT = {
+  product: 'Ambag',                                   // app or product name (up to ~9 letters stays big)
+  tagline: 'Ang app sa hatian.',                      // what it is, in one plain line
+  cta: 'Nasa bio ang link',
+  accent: '#ffc21a',                                  // one colour only. It must carry dark text
+  hook: { screen: 'Bagong hatian', title: 'KKB mode', sub: 'Kanya-kanyang bayad', off: 'Naka-off', on: 'Naka-on' },  // the switch the video opens on
+  promise: 'Wala nang awkward na singilan.',          // headline while the whole phone is revealed
+  benefits: ['I-scan ang resibo.', 'I-tag kung sinong kumain.', 'Bayad na lahat.'],   // one action each, the third is the result
+  button: 'Singilin lahat',
+  place: 'Bulaluhan sa Kanto', placeSub: 'Mesa 6, 7:42 PM', currency: '\u20B1', each: 'bawat isa',
+  people: ['Jem', 'Tin', 'Paolo', 'Migs'],            // 2 to 4
+  done: n => `${n} sa ${n}`,                          // small line in the big tile
+  items: [                                            // 2 to 5 lines; who = positions in people. Totals are computed from this
+    { name: 'Bulalo', price: 720, who: [0, 1, 2] },
+    { name: 'Sizzling sisig', price: 290, who: [2, 3] },
+    { name: 'Garlic rice', price: 160, who: [0, 1, 2, 3] },
+    { name: 'Iced tea', price: 130, who: [1, 3] }],
+  screenshot: '',                                     // optional: your real app screen (jpg/png/mp4, 9:19.5) shown on the phone from the pull-back on
+  demo: '',                                           // optional: photo or clip of the product in use; replaces the receipt
+};
+/* ============================================= */
+const C = CONTENT, $ = s => document.querySelector(s), { f } = RS, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, u) => a + (b - a) * u;
+const peso = n => C.currency + Math.round(n).toLocaleString('en-US');
+const el = (html, cls = '', id = '', par = $('#root')) => { const d = document.createElement('div'); d.className = cls; if (id) d.id = id; d.innerHTML = html; par.append(d); return d; };
+document.documentElement.style.setProperty('--hot', C.accent);
+const due = C.people.map((_, p) => C.items.reduce((s, it) => s + (it.who.includes(p) ? it.price / it.who.length : 0), 0)), total = C.items.reduce((s, i) => s + i.price, 0), NI = C.items.length, NP = C.people.length;
+// four drawn faces: shape and silhouette only, so they never pretend to be real people
+const face = i => `<span class="av"><svg viewBox="0 0 100 100">${[
+  '<rect width="100" height="100" fill="#d7ddd6"/><path d="M26 46c0-20 10-30 25-30s25 10 25 30v22H26z" fill="#1d1a19"/><path d="M16 104c2-24 14-32 34-32s32 8 34 32z" fill="#3c5a50"/><path d="M42 60h17v16c-4 7-13 7-17 0z" fill="#b57a54"/><ellipse cx="50.500" cy="46" rx="17" ry="20" fill="#c98d64"/><path d="M33 44c2-14 14-20 22-16 8 1 12 8 13 16-9-1-16-5-20-9-3 5-9 8-15 9z" fill="#1d1a19"/>',
+  '<rect width="100" height="100" fill="#e3dcd1"/><path d="M28 44c0-18 9-28 22-28s23 10 23 28c0 16 3 26 9 36H20c5-10 8-20 8-36z" fill="#3a241b"/><path d="M14 104c2-22 14-30 36-30s34 8 36 30z" fill="#f4f5f5"/><path d="M42 60h17v17c-4 7-13 7-17 0z" fill="#a86d49"/><ellipse cx="50.500" cy="46" rx="16.500" ry="20" fill="#bd8059"/><path d="M34 40c4-12 12-15 17-15s13 4 16 15c-11 2-22 2-33 0z" fill="#3a241b"/>',
+  '<rect width="100" height="100" fill="#cdd6da"/><path d="M14 104c2-24 14-31 36-31s34 7 36 31z" fill="#22262b"/><path d="M41 60h19v16c-5 7-14 7-19 0z" fill="#8f5b3c"/><ellipse cx="50.500" cy="47" rx="17.500" ry="21" fill="#a86d49"/><path d="M33 52c2 14 8 19 17.500 19S66 66 68 52c-4 6-9 7-17.500 7S37 58 33 52z" fill="#241713"/><path d="M31 44c-2-18 8-25 20-25s21 7 19 25c-3-8-8-11-19-11s-17 3-20 11z" fill="#241713"/>',
+  '<rect width="100" height="100" fill="#dcd6dd"/><path d="M14 104c2-24 14-31 36-31s34 7 36 31z" fill="#8d4a35"/><path d="M41 60h19v16c-5 7-14 7-19 0z" fill="#b57a54"/><ellipse cx="50.500" cy="47" rx="17.500" ry="20.500" fill="#d09a72"/><path d="M30 38c0-14 9-21 21-21s20 7 20 21z" fill="#34506b"/><path d="M28 36h52c3 0 4 5 0 5H29z" fill="#294056"/><g fill="none" stroke="#1d1a19" stroke-width="2.600"><circle cx="42.500" cy="48" r="6.500"/><circle cx="58.500" cy="48" r="6.500"/><path d="M49 47.500h3"/></g>'][i % 4]}</svg></span>`;
+const mode = k => `<div class="mode"><h2>${C.hook.title}</h2><p>${C.hook.sub}</p><div class="tog"><div class="fill"></div><div class="thumb"></div></div><div class="state" data-deco><span class="s0">${C.hook.off}</span><span class="s1">${C.hook.on}</span></div></div>`;
+const Z = (e, z) => (e.style.zIndex = z, e), isV = s => /\.(mp4|webm|mov)$/i.test(s), media = (src, id) => isV(src) ? `<video id="${id}" src="${src}" muted playsinline></video>` : `<img id="${id}" src="${src}" alt="">`;
+const check = (id, c) => `<svg id="${id}" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><path d="M27 52 L44 68 L74 35" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 200"/></svg>`;
+$('#root').innerHTML = `
+<div id="lens"><div id="tilt"><div id="world"><div id="phone"></div><div id="screen">
+  <div class="status" data-deco><b>7:42</b><u></u><i></i></div><div class="cam-hole"></div>
+  <div class="back"><svg viewBox="0 0 38 38"><path d="M22 11l-8 8 8 8" fill="none" stroke="#121315" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="nav" data-deco>${C.hook.screen}</div>
+  <div id="mode" class="card">${mode()}</div>
+  <div id="tile"><div class="lbl" data-deco></div><svg viewBox="0 0 62 62" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18V9a5 5 0 0 1 5-5h9M44 4h9a5 5 0 0 1 5 5v9M58 44v9a5 5 0 0 1-5 5h-9M18 58H9a5 5 0 0 1-5-5v-9"/><path d="M15 31h32" stroke="${C.accent}"/></svg></div>
+  <div class="sec" data-deco>${C.place}</div><div class="ppl" data-deco>${C.people.map((p, i) => `<div>${face(i)}${p}</div>`).join('')}</div>
+  <div class="rowsk" data-deco><span>${C.button}</span><b>${peso(total)}</b></div>
+  ${C.screenshot ? media(C.screenshot, 'shot') : ''}
+</div></div></div></div>`;
+const hp = el(C.promise, 'hl', 'hp'), ink = el('', 'b', 'ink'), h1 = el(C.benefits[0], 'hl w', 'h1'), h2 = el(C.benefits[1], 'hl w', 'h2');
+const sheet = el(`<div class="zig" style="top:-19px"></div><div class="zig" style="bottom:-19px;transform:scaleY(-1)"></div><div class="paper"><div class="hd"><b>${C.place}</b><br>${C.placeSub}</div><div class="dash d0"></div><div class="dash d1"></div><div class="ft">Total<b>${total.toLocaleString('en-US')}.00</b></div></div>`, 'b', 'sheet');
+const rows = C.items.map((it, i) => ({ it, mark: el('', 'mark', '', sheet), mn: el(it.name, 'item mono', '', sheet), mp: el(it.price + '.00', 'item mono', '', sheet), nm: el(it.name, 'item nm', '', sheet), pr: el(peso(it.price), 'item pr', '', sheet), rule: i ? el('', 'rule', '', sheet) : null }));
+if (C.demo) { const d = el(media(C.demo, 'demo'), 'b', 'demoBox', sheet); d.style.cssText = 'inset:0;overflow:hidden;border-radius:44px'; }
+const scan = el('', 'b', 'scan'), btn = el('', 'b', 'btn'), btnT = el(C.button, 'b', 'btnT'), flood = el('', 'b', 'flood'); flood.style.cssText = `width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background:${C.accent};transform-origin:50% 50%`;
+const h3 = el(C.benefits[2], 'hl', 'h3');
+const word = el(`<span>${C.product}</span>`, 'b', 'word'), tag = el(C.tagline, 'b', 'tag'), cta = el(C.cta, 'b', 'cta');
+const tot = el(`<b>${peso(total)}</b><span>${C.placeSub.split(',')[0]}</span><div class="mini"><div class="zig"></div>${C.items.map((it, i) => `<i style="top:${44 + i * 40}px;width:${[150, 190, 130, 170, 140][i]}px"></i><u style="top:${44 + i * 40}px"></u>`).join('')}</div>`, 'b tile card', 'total'), hero = el('', 'b tile', 'hero'); hero.style.background = 'var(--ink)';
+const amts = C.people.map((p, i) => el(peso(due[i]), 'b amt'));
+const kkb = el(mode(), 'b tile card', 'kkb');
+const chk = el(check('chkI', '#121315') + check('chkH', C.accent), 'b', 'chk');
+const chips = []; C.items.forEach((it, i) => it.who.forEach((p, k) => chips.push({ i, p, k, n: it.who.length, e: el(face(p), 'b chip') })));
+C.people; Z(ink, 1); Z(h1, 2); Z(h2, 2); Z(sheet, 3); Z(scan, 4); Z(btn, 5); Z(btnT, 6); chips.forEach(c => Z(c.e, 8)); Z(flood, 10); for (const e of [h3, word, tag, cta]) Z(e, 12); Z(hero, 14); Z(tot, 14); Z(kkb, 16); amts.forEach(e => Z(e, 18)); Z(chk, 20);
+const tray = C.people.map((p, i) => el(face(i), 'b tray'));
+const ring = el('', 'b', 'ring'), finger = el('<i></i>', 'b', 'finger'); Z(ring, 40); Z(finger, 41); const cnt = el(C.done(NP), 'b amt', 'cnt'); Z(cnt, 18); cnt.style.fontSize = '60px'; cnt.style.lineHeight = '72px';
+
+RS.ready(tl => {
+  const fit = (e, w, h, max) => { let s = max; e.style.width = w + 'px'; for (; s > 48; s -= 4) { e.style.fontSize = s + 'px'; if (e.scrollWidth <= w && e.offsetHeight <= h) break; } return s; };
+  fit(hp, 804, 352, 116); const s1 = fit(h1, 804, 280, 136); fit(h2, 804, 280, 136); fit(h3, 860, 320, 156);
+  const breaks = e => { const tn = e.firstChild, ws = [...tn.data.matchAll(/\S+/g)], rg = document.createRange(); let y = null, out = ''; for (const m of ws) { rg.setStart(tn, m.index); rg.setEnd(tn, m.index + m[0].length); const b = rg.getBoundingClientRect().top; out += (y == null ? '' : Math.abs(b - y) > 20 ? '<br>' : ' ') + m[0]; y = b; } e.innerHTML = out; return out; };
+  const h1Lines = breaks(h1); [hp, h2, h3].forEach(breaks); RS.fit('#word', 804, { max: 260 }); fit(tag, 760, 150, 64);
+  // the label on the phone tile and the headline are the same words at two sizes, so one can become the other
+  const lbl = $('#tile .lbl'), K = 30 / s1; lbl.innerHTML = h1Lines; lbl.style.cssText += `;font-size:${s1}px;width:804px;transform:scale(${K});transform-origin:0 0`;
+  for (const m of document.querySelectorAll('.mode')) { const t = m.querySelector('h2'); let s = 40; while (t.scrollWidth > 184 && s > 18) t.style.fontSize = --s + 'px'; const p = m.querySelector('p'); s = 16.5; while (p.scrollWidth > 190 && s > 10) { s -= .5; p.style.fontSize = s + 'px'; } }
+
+  const S = { c1: 0, c2: 0, tog: 0, sq: 0, ink: 0, lab: 0, sIn: 0, sRot: 0, scan: 0, card: 0, cardR: 0, trayIn: 0, gather: 0, bIn: 0, bTap: 0, col: 0, flood: 0, chk: 0, hero: 0, kkb: 0, tot: 0, ppl: 0, icon: 0, iconB: 0, out: 0, off: 0, dive: 0, drift: 0, p1: 0, p2: 0, p3: 0, fin: 0, tilt: 0, hpx: 0 };
+  C.people.forEach((_, i) => { S['t' + i] = 0; S['a' + i] = 0; }); C.items.forEach((_, i) => { S['r' + i] = 0; S['s' + i] = 0; S['m' + i] = 0; }); chips.forEach((_, i) => S['c_' + i] = 0);
+  const go = (k, at, d, ease, v = 1) => tl.to(S, { [k]: v, duration: f(d), ease }, f(at));
+  // ---- timing, in frames. One leader at a time; the next one starts while the last is still settling ----
+  const T = { tap: 17, pull: 24, tile: 86, recv: 97, scan: 117, card: 150, fly: 181, btn: 227, press: 256, flood: 268, bento: 274, icon: 338, dive: 396 };
+  go('p1', T.tap - 4, 5, 'power2.out'); go('p1', T.tap + 2, 16, 'rs.over', 0);                                 // finger lands, holds a breath, releases
+  go('sq', T.tap - 3, 5, 'power2.out'); go('sq', T.tap + 7, 15, 'rs.over', 0); go('tog', T.tap, 15, 'rs.move');  // thumb widens before it slides, and recovers after
+  go('c1', T.pull, 40, 'rs.push'); go('tilt', T.pull + 3, 62, 'rs.enterSoft');                                     // camera flies out; the tilt is still unwinding when it lands
+  const words = e => RS.split(e, { by: 'word', mask: true }); const wp = words(hp), w1 = words(h1), w2 = words(h2), w3 = words(h3);
+  tl.fromTo(wp, { yPercent: 150 }, { yPercent: 0, duration: f(22), ease: 'rs.enter', stagger: RS.stag(f(9), .75) }, f(T.pull + 15));
+  // tile -> dark stage. The label on the tile grows into the headline
+  go('p2', T.tile - 4, 5, 'power2.out'); go('p2', T.tile + 2, 14, 'rs.over', 0); go('c2', T.tile - 2, 30, 'rs.move');
+  go('ink', T.tile + 2, 20, 'rs.push'); go('lab', T.tile + 4, 27, 'rs.push'); go('hpx', T.tile - 3, 11, 'rs.exit');
+  // receipt rises, is read, becomes the list
+  go('sIn', T.recv, 34, 'rs.enter'); go('sRot', T.recv + 2, 46, 'rs.enterSoft'); go('scan', T.scan, 33, 'rs.swing');
+  go('card', T.card, 24, 'rs.move'); go('cardR', T.card + 3, 27, 'rs.push'); rows.forEach((_, i) => { go('r' + i, T.card + 2 + i * 2.2, 24 + i * 2, 'rs.push'); go('m' + i, T.card - 8 + i * 2.5, 12, 'rs.exit'); });
+  tl.to(w1, { yPercent: -150, duration: f(10), ease: 'rs.exit', stagger: RS.stag(f(4), .8) }, f(T.card + 2));
+  tl.fromTo(w2, { yPercent: 150 }, { yPercent: 0, duration: f(21), ease: 'rs.enter', stagger: RS.stag(f(9), .7), immediateRender: false }, f(T.card + 9)).set(w2, { yPercent: 150 }, 0);
+  // people drop in, one is dragged by hand, the rest follow like birds
+  tray.forEach((_, i) => go('t' + i, T.fly - 16 + [0, 2, 5, 9][i], 20 + i, 'rs.over'));
+  const order = chips.map((c, j) => j); const first = chips.findIndex(c => c.i === Math.min(1, NI - 1)); order.splice(order.indexOf(first), 1); order.unshift(first);
+  const land = {}; order.forEach((j, q) => { const c = chips[j], at = q ? T.fly + 12 + 26 * Math.pow((q - 1) / Math.max(1, order.length - 1), .82) : T.fly, d = q ? 15 + (q % 3) * 2 : 21; go('c_' + j, at, d, q ? 'rs.move' : 'rs.swing'); land[c.i] = Math.max(land[c.i] || 0, at + d * .7); });
+  go('p3', T.fly - 4, 6, 'power2.out'); go('p3', T.fly + 17, 12, 'rs.over', 0); C.items.forEach((_, i) => go('s' + i, land[i], 16, 'rs.enter'));
+  // the group gathers into the button, the button is pressed, shrinks to a tick, and the tick's circle floods the frame
+  go('gather', T.btn - 2, 20, 'rs.push'); go('bIn', T.btn + 2, 22, 'rs.over'); tl.fromTo(btnT, { clipPath: 'inset(-10% 100% -10% 0%)' }, { clipPath: 'inset(-10% 0% -10% 0%)', duration: f(16), ease: 'rs.enterSoft' }, f(T.btn + 9));
+  go('bTap', T.press - 4, 4, 'power2.out'); go('bTap', T.press + 1, 9, 'rs.exit', 0); go('col', T.press + 1, 13, 'rs.push'); go('chk', T.press + 8, 10, 'rs.enterSoft'); go('flood', T.flood - 3, 20, 'rs.move');
+  tl.fromTo(w3, { yPercent: 150 }, { yPercent: 0, duration: f(20), ease: 'rs.enter', stagger: RS.stag(f(6), .7), immediateRender: false }, f(T.bento)).set(w3, { yPercent: 150 }, 0);
+  go('hero', T.bento - 3, 25, 'rs.enter'); go('kkb', T.bento + 2, 27, 'rs.over'); go('tot', T.bento + 6, 24, 'rs.enterSoft'); tray.forEach((_, i) => go('a' + i, T.bento - 1 + [0, 2, 3, 6][i], 24 + i * 2, 'rs.enter'));
+  tl.fromTo(amts, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: f(14), ease: 'rs.enter', stagger: RS.stag(f(8), .8), immediateRender: false }, f(T.bento + 10)).set(amts, { autoAlpha: 0 }, 0);
+  const tb = tot.querySelector('b'), n = { v: 0 }; tb.textContent = peso(0); tl.to(n, { v: total, duration: f(26), ease: 'rs.enter', onUpdate: () => { tb.textContent = peso(n.v); } }, f(T.bento + 9));
+  // the switch tile is the app icon is the first frame
+  go('out', T.icon - 4, 15, 'rs.exit'); go('icon', T.icon, 24, 'rs.push'); go('iconB', T.icon + 3, 30, 'rs.over');
+  tl.to(w3, { yPercent: -150, duration: f(9), ease: 'rs.exit', stagger: f(2) }, f(T.icon - 5));
+  tl.fromTo('#word span', { yPercent: 112 }, { yPercent: 0, duration: f(22), ease: 'rs.enter', immediateRender: false }, f(T.icon + 7)).set('#word span', { yPercent: 112 }, 0);
+  tl.fromTo(tag, { autoAlpha: 0, '--y': 50 }, { autoAlpha: 1, '--y': 0, duration: f(18), ease: 'rs.enterSoft', immediateRender: false }, f(T.icon + 13)).set(tag, { autoAlpha: 0 }, 0);
+  tl.fromTo(cta, { autoAlpha: 0, '--s': .7 }, { autoAlpha: 1, '--s': 1, duration: f(20), ease: 'rs.over', immediateRender: false }, f(T.icon + 18)).set(cta, { autoAlpha: 0 }, 0);
+  go('off', T.dive - 10, 14, 'rs.move'); tl.to(S, { dive: 1, duration: RS.duration - f(T.dive), ease: u => Math.pow(u, 1.6) }, f(T.dive));
+  tl.to(S, { drift: 1, duration: RS.duration, ease: 'none' }, 0);
+
+  // ---- camera: poses are [world x, world y, screen x, screen y, zoom]; each move blends over the one before, so the camera never restarts ----
+  const P0 = [24, 218, 84, 940, 4.3], P1 = [215, 0, 540, 722, 1.66], P2 = [215, 418, 540, 900, 2.5], Z0 = .68;
+  const blend = (a, b, u) => { if (u <= 0) return a; const z = a[4] * Math.pow(b[4] / a[4], u), w = Math.abs(b[4] / a[4] - 1) < .01 ? u : (1 / z - 1 / a[4]) / (1 / b[4] - 1 / a[4]); return [mix(a[0], b[0], w), mix(a[1], b[1], w), mix(a[2], b[2], u), mix(a[3], b[3], u), z]; };
+  const put = (e, x, y, s = 1, r = 0) => { e.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; };
+  const box = (e, x, y, w, h, rad) => { e.style.transform = `translate(${x}px,${y}px)`; e.style.width = w + 'px'; e.style.height = h + 'px'; if (rad != null) e.style.borderRadius = rad + 'px'; };
+  const show = (e, on) => { e.style.visibility = on ? 'visible' : 'hidden'; }, root = $('#root');
+  const rect = e => { const a = root.getBoundingClientRect(), k = RS.width / a.width, r = e.getBoundingClientRect(); return { x: (r.left - a.left) * k, y: (r.top - a.top) * k, w: r.width * k, h: r.height * k }; };
+  const lr = (a, b, u, v = u) => ({ x: mix(a.x, b.x, u), y: mix(a.y, b.y, v), w: mix(a.w, b.w, u), h: mix(a.h, b.h, v) });
+  const arc = (a, b, u, k) => { const dx = b.x - a.x, dy = b.y - a.y, m = 4 * u * (1 - u) * k; return { x: mix(a.x, b.x, u) - dy * m, y: mix(a.y, b.y, u) + dx * m }; };
+  const tog = (m, u, sq) => { const w = mix(50, 64, sq), x = mix(5, 104 - 5 - w, u); const th = m.querySelector('.thumb'), fi = m.querySelector('.fill'); th.style.left = x + 'px'; th.style.width = w + 'px'; fi.style.width = mix(0, 104, cl(u * 1.15)) + 'px'; fi.style.opacity = cl(u * 9); const [a, b] = m.querySelectorAll('.state span'); a.style.transform = `translateY(${-62 * u}px)`; b.style.transform = `translateY(${62 * (1 - u)}px)`; };
+  // layout of the list card
+  const lh = Math.min(76, 330 / NI), RC = { w: 720, h: C.demo ? 800 : 214 + NI * lh + 160, x: 180, y: 650 }, CARD = { x: 84, y: 620, w: 912 }; const rh = Math.min(158, 640 / NI); CARD.h = rh * NI + 24;
+  const mW = rows.map(r => [r.mp.offsetWidth, r.nm.offsetWidth, r.pr.offsetWidth]); const nmK = rows.map(r => Math.min(1, 500 / r.nm.offsetWidth)), nms = Math.min(...nmK);
+  const TY = 1392, trayR = 128, trayGap = Math.min(196, 804 / NP), trayX = i => 84 + 64 + i * trayGap;
+  const slot = (c, sh) => ({ x: sh.x + CARD.w - 40 - 42 - (c.n - 1 - c.k) * 62, y: sh.y + 12 + rh * (c.i + .5) });
+  const BT = { x: 84, y: 1322, w: 804, h: 140 };
+  const by0 = 292 + h3.offsetHeight + 44, HERO = { x: 84, y: by0, w: 912, h: 396 }, KKB = { x: 84, y: by0 + 416, w: 486, h: 400 }, TOT = { x: 590, y: by0 + 416, w: 406, h: 400 }, ICON = { x: 84, y: 470, w: 316, h: 316 };
+  const modeEl = $('#mode'), tileEl = $('#tile'), worldM = $('#mode .mode'), kM = kkb.querySelector('.mode');
+
+  RS.onFrame(t => {
+    const fr = t * 30, d = S.drift;
+    // camera. The dive at the end flies back into pose 0, so the last frame hands its speed to the first
+    const inE = Math.pow(2, -t * 9); let p = [P0[0], P0[1], P0[2], P0[3], P0[4] * Math.pow(Z0, inE) * (1 + .03 * t)];
+    const settle = cl((fr - T.pull) / 60); p = blend(p, [P1[0], P1[1], P1[2], P1[3] - 18 * settle, P1[4] * (1 + .035 * settle)], S.c1); p = blend(p, P2, S.c2);
+    const dv = S.dive, back = fr > T.icon; if (back) p = [P0[0], P0[1], P0[2], P0[3], P0[4] * Z0 * Math.pow(.19 / Z0, 1 - dv)];
+    $('#world').style.transform = `translate(${p[2] - p[0] * p[4]}px,${p[3] - p[1] * p[4]}px) scale(${p[4]})`;
+    const ti = S.c1 * (1 - S.tilt) * 1.9 + .0, tl2 = S.c2; $('#tilt').style.transform = back ? 'none' : `rotateX(${(7 * ti + 1.2 * S.c1 * (1 - tl2)).toFixed(3)}deg) rotateY(${(-17 * ti + 2.2 * S.c1 * (1 - tl2) * Math.sin((fr - 40) / 26)).toFixed(3)}deg) rotateZ(${(1.6 * ti).toFixed(3)}deg)`;
+    show($('#lens'), fr < T.tile + 24 || (back && dv > .02)); $('#lens').style.opacity = back ? cl((dv - .22) / .3) : 1;
+    tog(worldM, back ? 1 - S.off : S.tog, back ? 0 : S.sq); tog(kM, 1 - S.off, 0);
+    if (C.screenshot) $('#shot').style.opacity = cl((S.c1 - .35) / .3);
+    hp.style.transform = `translateY(${-420 * S.hpx - 10 * cl((fr - T.pull - 20) / 50)}px)`; hp.style.opacity = 1 - cl((S.hpx - .6) / .4); show(hp, fr > T.pull && fr < T.tile + 12);
+
+    // dark stage grows out of the tile
+    const on = fr >= T.tile + 2 && fr < T.flood + 20; show(ink, on); const tr = rect(tileEl), full = { x: -4, y: -4, w: 1088, h: 1928 }; const q = lr(tr, full, S.ink, Math.pow(S.ink, .82)); box(ink, q.x, q.y, q.w, q.h, mix(30 * p[4], 0, S.ink));
+    show(h1, on && fr < T.card + 18); show(lbl, fr < T.tile + 2 || back); { const a = rect(lbl), k0 = a.w / 804 || K * p[4]; h1.style.left = h1.style.top = '0'; const l = S.lab, s = k0 * Math.pow(1 / k0, l); const g = { x: mix(a.x, 84, l), y: mix(a.y, 292, l) }; h1.style.transform = `translate(${g.x - 46 * 4 * l * (1 - l)}px,${g.y}px) scale(${s})`; }
+    show(h2, fr > T.card + 6 && fr < T.flood + 10); h2.style.transform = `translateY(${-9 * cl((fr - T.card - 20) / 60)}px) scale(${1 + .9 * Math.pow(S.flood, 2)})`;
+
+    // receipt: arrives tilted, is read line by line, then opens into a card
+    const sv = fr >= T.recv && fr < T.flood + 18; show(sheet, sv); const u = S.card, v = S.cardR, lift = 1 - S.sIn; const sh = { x: mix(RC.x, CARD.x, u), y: mix(RC.y, CARD.y, v) + 1350 * lift - 26 * cl((fr - T.recv - 20) / 40) * (1 - u), w: mix(RC.w, CARD.w, u), h: mix(RC.h, CARD.h, v) };
+    const fz = Math.pow(S.flood, 1.5), rot = mix(-2.6, 0, v) + 11 * (1 - S.sRot), sc = (1 + .10 * lift + .035 * cl((fr - T.scan) / 34) * (1 - u)) * (1 - .035 * S.bTap) * (1 + 1.1 * fz);
+    sheet.style.width = sh.w + 'px'; sheet.style.height = sh.h + 'px'; sheet.style.borderRadius = mix(4, 46, v) + 'px'; sheet.style.transformOrigin = '50% 50%'; sheet.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${rot}deg) scale(${sc})`;
+    const pap = sheet.querySelector('.paper'); pap.style.opacity = 1 - cl(u * 3.2); pap.style.transform = `translate(${(sh.w - RC.w) / 2}px,${-60 * u}px)`; sheet.querySelectorAll('.zig').forEach(z => { z.style.transform = (z.style.bottom ? 'scaleY(-1) ' : '') + `scaleY(${1 - cl(v * 2)})`; z.style.transformOrigin = z.style.bottom ? '50% 50%' : '50% 100%'; });
+    const ly0 = 206; sheet.querySelector('.d0').style.top = '178px'; sheet.querySelector('.d1').style.top = ly0 + NI * lh + 24 + 'px'; sheet.querySelector('.ft').style.top = ly0 + NI * lh + 52 + 'px';
+    const sy = mix(-40, RC.h + 40, S.scan); if (C.demo) $('#demoBox').style.opacity = 1 - cl(u * 2.4);
+    rows.forEach((r, i) => { const a = S['r' + i], my = ly0 + i * lh, c = C.demo ? cl(u * 3 - i * .3) : cl((sy - my - 4) / 46), ry = 12 + rh * i; const hide = C.demo && c === 0;
+      r.mark.style.cssText = `width:${RC.w - 72}px;height:${lh - 8}px;transform:translate(36px,${my - 2}px) scaleX(${C.demo ? 0 : c});opacity:1;border-radius:10px;clip-path:inset(0 0 0 ${S['m' + i] * 100}%)`;
+      r.mn.style.cssText = `transform:translate(48px,${my}px);clip-path:inset(0 0 0 ${c * 100}%);opacity:${hide || C.demo ? 0 : 1}`; r.mp.style.cssText = `transform:translate(${RC.w - 48 - mW[i][0]}px,${my}px);clip-path:inset(0 0 0 ${cl(c * 1.5 - .5) * 100}%);opacity:${C.demo ? 0 : 1}`;
+      const s = mix(.74, nms, a), ws = mix(.95, 1, a), nx = mix(48, 44, a), ny = mix(my + 2, ry + rh / 2 - 58, a), px = mix(RC.w - 48 - mW[i][2] * .95, 44, a), py = mix(my + 1, ry + rh / 2 + 6, Math.pow(a, .8));
+      const cp = `clip-path:inset(-10% ${(1 - c) * 100}% -10% 0)`; r.nm.style.cssText = `transform:translate(${nx}px,${ny}px) scale(${s});${cp}`;
+      r.pr.style.cssText = `transform:translate(${px}px,${py}px) scale(${ws});clip-path:inset(-10% -60% -10% ${(1 - cl(c * 1.5 - .5)) * 100}%);color:${a < .5 ? 'var(--ink)' : 'var(--dim)'}`;
+      const sp = S['s' + i], per = r.it.price / r.it.who.length; r.pr.textContent = sp > .02 && r.it.who.length > 1 ? `${peso(mix(r.it.price, per, cl(sp * 1.25)))} ${C.each}` : peso(r.it.price);
+      if (r.rule) r.rule.style.cssText = `transform:translate(44px,${ry - 1}px) scaleX(${cl(a * 1.4 - .4)});width:${CARD.w - 88}px`; });
+    show(scan, sv && !C.demo && S.scan > 0 && S.scan < 1); scan.style.width = '860px'; { const e = Math.sin(Math.PI * S.scan); scan.style.transform = `translate(110px,${sh.y + sy}px) rotate(${rot}deg) scaleX(${cl(e * 3)})`; }
+
+    // people: tray -> flights -> button -> tiles
+    const sh2 = { x: sh.x, y: sh.y };
+    tray.forEach((e, i) => { const h = S['a' + i], g = S.gather, hx = HERO.x + 44 + 75 + i * Math.min(212, 824 / NP), hy = HERO.y + 226; const lau = chips.reduce((m, c, j) => c.p === i ? Math.max(m, Math.sin(Math.PI * cl(S['c_' + j] * 2.4))) : m, 0);
+      const t0 = { x: trayX(i), y: TY + 620 * (1 - S['t' + i]) }, b0 = { x: BT.x + 74 + i * 50, y: BT.y + BT.h / 2 }; let m = arc(t0, b0, g, -.10); const fall = Math.pow(S.col, 1.2); m = { x: mix(m.x, 540, fall), y: m.y }; const m2 = arc(m, { x: hx, y: hy }, h, (i - 1.5) * .05); let s = mix(mix(trayR * (1 - .1 * lau), 96, g), 0, fall); s = mix(s, 150, h); const o = S.out; s *= 1 - o; show(e, fr > T.fly - 18 && s > 1); box(e, m2.x - s / 2, m2.y - s / 2, s, s); e.style.zIndex = h > 0 ? 20 : g > .2 ? 7 : 3;
+      const am = amts[i]; am.style.left = hx - am.offsetWidth / 2 + 'px'; am.style.top = hy + 88 + 60 * o + 'px'; am.style.opacity = o ? 1 - cl(o * 2.5) : ''; });
+    chips.forEach((c, j) => { const u = S['c_' + j], a = { x: trayX(c.p), y: TY }, b = slot(c, sh2), m = arc(a, b, u, j === first ? -.20 : (c.p - (NP - 1) / 2) * .10 + .05); const pop = 1 + .28 * Math.sin(Math.PI * cl((u - .15) / .85)), s = mix(trayR, 84, u) * pop * (1 + 1.1 * fz); show(c.e, u > 0 && fr < T.flood + 18); const cx = 540 + (m.x - 540) * (1 + 1.1 * fz), cy = CARD.y + CARD.h / 2 + (m.y - CARD.y - CARD.h / 2) * (1 + 1.1 * fz); box(c.e, cx - s / 2, cy - s / 2, s, s); c.m = m; });
+
+    // button -> tick -> flood
+    const bo = fr > T.btn && fr < T.flood + 20, sq = 1 - .05 * S.bTap; show(btn, bo); const bw = mix(mix(140, BT.w, S.bIn), 150, S.col), bh = mix(mix(20, BT.h, cl(S.bIn * 1.6)), 150, S.col), bx = mix(BT.x + bw / 2 / 1, 540, S.col), by = BT.y + 70;
+    box(btn, bx - bw / 2, by - bh / 2, bw, bh, bh / 2); btn.style.transform += ` scale(${sq})`; show(btnT, bo && S.col < .6); const tx = BT.x + 74 + (NP - 1) * 50 + 48 + 30, tk = Math.min(1, (BT.w - (tx - BT.x) - 44) / btnT.offsetWidth); btnT.style.transform = `translate(${mix(tx, 540 - 100, S.col)}px,${BT.y}px) scale(${tk * sq * (1 - .5 * S.col)})`; btnT.style.opacity = 1 - cl(S.col * 2.6);
+    show(flood, fr >= T.flood - 3 && !(dv > .995)); put(flood, 540, mix(by, 960, S.flood), mix(.75, 12.6, S.flood)); flood.style.opacity = back ? 1 - cl((dv - .30) / .34) : 1;
+    // tick rides out of the button into the big tile
+    const H = S.hero, disc = { x: 540 - 75, y: by - 75, w: 150, h: 150 }, hr = lr(disc, HERO, H, Math.pow(H, .8)); show(hero, H > .001 && S.out < .999); const ho = S.out; box(hero, hr.x + 300 * ho, hr.y - 700 * ho, hr.w, hr.h, mix(75, 48, H)); hero.style.opacity = 1;
+    show(chk, S.chk > 0 && ho < .999); const cs = mix(150, 104, H), ck = arc({ x: 540, y: by }, { x: HERO.x + 44 + 52, y: HERO.y + 84 }, H, .12); box(chk, ck.x - cs / 2 + 300 * ho, ck.y - cs / 2 - 700 * ho, cs, cs); for (const q of ['#chkI', '#chkH']) $(q + ' path').style.strokeDashoffset = 100 * (1 - S.chk); $('#chkH').style.opacity = H > .02 ? 1 : 0; $('#chkI').style.opacity = H > .02 ? 0 : 1;
+    show(cnt, H > .5 && ho < .6); put(cnt, HERO.x + 168 + 300 * ho, HERO.y + 46 - 700 * ho); cnt.style.clipPath = `inset(-10% ${100 * (1 - cl(H * 2.4 - 1.2))}% -10% 0)`; show(h3, fr >= T.bento - 1 && fr < T.icon + 14); h3.style.transform = `translateY(${-10 * cl((fr - T.bento - 20) / 50)}px)`;
+    show(tot, S.tot > .001 && ho < .999); { const o = S.tot, s = mix(.55, 1, o); tot.style.transformOrigin = '100% 100%'; tot.style.cssText += `;width:${TOT.w}px;height:${TOT.h}px;border-radius:48px;transform:translate(${TOT.x + 700 * ho}px,${TOT.y + 420 * (1 - o) + 120 * ho}px) scale(${s}) rotate(${10 * ho}deg)`; tb.style.top = '40px'; tot.querySelector('span').style.top = '150px'; }
+    // the switch tile: bento -> icon -> the card on frame 0
+    show(kkb, S.kkb > .001 && dv < .999); { const o = S.kkb, i1 = S.icon, i2 = S.iconB; const a = { x: KKB.x, y: KKB.y + 620 * (1 - o), w: KKB.w, h: KKB.h }; let r = { x: mix(a.x, ICON.x, i1), y: mix(a.y, ICON.y, i2), w: mix(a.w, ICON.w, i1), h: mix(a.h, ICON.h, i2) }; const g = rect(modeEl), e0 = cl(dv / .55), e = e0 * e0 * (3 - 2 * e0); r = lr(r, g, e, e); box(kkb, r.x, r.y, r.w, r.h, mix(mix(48, 78, i1), 30 * p[4], e)); kkb.style.opacity = 1 - cl((dv - .62) / .1);
+      const kB = KKB.h / 196, kI = 2.18, tx = (ICON.w - 104 * kI) / 2 - 22 * kI, ty = (ICON.h - 60 * kI) / 2 - 112 * kI; const k = mix(mix(kB, kI, i1), p[4], e), ox = mix(mix(0, tx, i1), 0, e), oy = mix(mix(0, ty, i2), 0, e); kM.style.transformOrigin = '0 0'; kM.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
+      const lo = Math.max(1 - cl(i1 * 3), cl((dv - .25) * 4)); kM.querySelector('h2').style.opacity = kM.querySelector('p').style.opacity = lo; kM.querySelector('.state').style.opacity = cl((dv - .3) * 4); }
+    // end lockup, pushed out of the way by the dive
+    const wy = ICON.y + ICON.h + 46, wh = word.offsetHeight; show(word, fr > T.icon + 5 && dv < .7); word.style.overflow = 'hidden'; word.style.padding = '0 20px 40px 0'; const hs = 1 + 2.6 * Math.pow(dv, 1.4), ex = (x, y) => [84 + (x - 84) * hs, ICON.y + (y - ICON.y) * hs]; const dr = -10 * cl((fr - T.icon - 26) / 40);
+    { const [x, y] = ex(76, wy); put(word, x, y + dr, hs); const [x2, y2] = ex(84, wy + wh + 22); put(tag, x2, y2 + dr * 1.6 + parseFloat(tag.style.getPropertyValue('--y') || 0), hs); const [x3, y3] = ex(84, wy + wh + 22 + tag.offsetHeight + 52); const s3 = parseFloat(cta.style.getPropertyValue('--s') || 1); put(cta, x3, y3 + dr * 2.2, hs * s3); word.style.opacity = tag.style.filter = ''; const fo = 1 - cl(dv * 4.5); word.style.opacity = fo; if (dv > 0) { tag.style.opacity = cta.style.opacity = fo; } }
+
+    // finger: lives in screen space, follows whatever it is touching, and always travels on an arc
+    const nudge = q => ({ x: q.x + 34, y: q.y + 44 }); const sw = rect(worldM.querySelector('.tog')), tgA = { x: sw.x + sw.w * mix(.30, .74, S.tog), y: sw.y + sw.h * .56 }, tr2 = rect(tileEl), tgB = { x: tr2.x + tr2.w * .70, y: tr2.y + tr2.h * .62 }, dr1 = chips[first], tgC = nudge(dr1.m), tgD = { x: 600, y: BT.y + 82 };
+    const e1 = gsap.parseEase('rs.move'), e2 = gsap.parseEase('rs.swing'), e3 = gsap.parseEase('rs.exit'), k = (a, d, e = e1) => e(cl((fr - a) / d)); let m = arc({ x: 900, y: 1560 }, tgA, k(-9, 24, e2), .16);
+    m = arc(m, tgB, k(T.pull + 16, 40), -.16); const offA = { x: 1160, y: 1500 }; m = arc(m, offA, k(T.tile + 6, 16, e3), .1); const inC = arc({ x: 760, y: 2040 }, tgC, k(T.fly - 20, 20, e2), .2); if (fr > T.fly - 22) m = inC; if (fr > T.fly + 21) m = arc(tgC, tgD, k(T.fly + 24, 46), .24); if (fr > T.press + 3) m = arc(tgD, { x: 1180, y: 1780 }, k(T.press + 4, 17, e3), -.12);
+    const pr = Math.max(S.p1, S.p2, S.p3, S.bTap); show(finger, fr < T.tile + 24 || (fr > T.fly - 22 && fr < T.press + 22)); put(finger, m.x, m.y, 1 - .2 * pr); finger.firstChild.style.background = `rgba(${mix(122, 40, pr)},${mix(128, 44, pr)},${mix(134, 48, pr)},${mix(.5, .62, pr)})`;
+    let rg = null; for (const [a, tg] of [[T.tap, tgA], [T.tile, tgB], [T.press, tgD]]) if (fr >= a && fr < a + 14) rg = [(fr - a) / 14, tg]; show(ring, !!rg); if (rg) { put(ring, rg[1].x, rg[1].y, 1 + 1.5 * gsap.parseEase('power3.out')(rg[0])); ring.style.opacity = .8 * (1 - rg[0]); }
+  });
+  const sfx = (fr, n, g) => RS.sfx(f(fr), n, { gain: g });
+  sfx(T.tap, 'click', -8); sfx(T.tap + 9, 'tick', -10); sfx(T.pull + 13, 'whoosh-airy', -12); sfx(T.tile, 'click', -9); sfx(T.tile + 12, 'whoosh', -12); sfx(T.scan + 16, 'swish', -14); rows.forEach((_, i) => sfx(T.scan + 9 + i * 4.5, 'tick', -14)); sfx(T.card + 12, 'paper', -12);
+  order.forEach((j, q) => { if (q % 2 === 0) sfx((q ? T.fly + 12 + 26 * Math.pow((q - 1) / order.length, .82) + 12 : T.fly + 17), 'pop', q ? -16 : -10); }); sfx(T.press, 'click', -7); sfx(T.flood + 6, 'whoosh', -9); sfx(T.press + 14, 'ding', -12); sfx(T.bento + 8, 'pop', -14); sfx(T.icon + 9, 'swish', -14); sfx(T.icon + 22, 'impact-soft', -12); sfx(T.dive + 12, 'whoosh-airy', -11);
+  RS.music({ bed: 'minimal', gain: -17 });
+});
+</script></body></html>

@@ -1,0 +1,19 @@
+/* Shared canvas for every graphics theme. One master canvas N slides wide, so art can cross the seams. Looks live in the themes. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#fff}
+body{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;font-kerning:normal;font-optical-sizing:auto}
+#deck{position:absolute;left:0;top:0;transform-origin:0 0}
+#deck>.layer{position:absolute;inset:0;pointer-events:none}
+.bg{position:absolute;top:0;height:100%}
+.sl{position:absolute;top:0;height:100%}
+.sl .pad{position:absolute;left:var(--ml);right:var(--mr);top:var(--mt);bottom:var(--mb)}
+.a{position:absolute}.col{display:flex;flex-direction:column}.row{display:flex}
+.t{text-wrap:balance;overflow-wrap:normal}.p{text-wrap:pretty}.nw{white-space:nowrap}
+em{font-style:inherit}
+ol,ul{list-style:none}
+svg{display:block;overflow:visible}
+.ghost{pointer-events:none;user-select:none}
+/* three renders per slide feed the checks: as designed, without its text, and the text alone with nothing able to hide it */
+body.hide-text .sl [data-tx]{color:transparent!important;-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important}
+body.solo,body.solo *{background:none!important;border-color:transparent!important;box-shadow:none!important;visibility:hidden!important;overflow:visible!important;clip-path:none!important;mask-image:none!important;-webkit-mask-image:none!important;filter:none!important;opacity:1!important;mix-blend-mode:normal!important;text-shadow:none!important}
+body.solo{background:#fff!important}body.solo #deck .sl [data-tx]{visibility:visible!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx)!important;-webkit-text-stroke-width:0!important}

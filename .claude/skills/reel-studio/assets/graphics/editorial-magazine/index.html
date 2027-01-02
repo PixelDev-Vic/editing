@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Editorial magazine</title>
+<link rel="stylesheet" href="../../rs/fonts/fonts.css"><link rel="stylesheet" href="../lib/deck.css">
+<style>
+/* A printed magazine: salmon stock, oxblood ink, one sharp serif. Emphasis is colour, never an italic. */
+:root{--paper:#f6ccb7;--pale:#fde6da;--ink:#3a0a12;--wine:#4b0d19;--brick:#b92d17;--glow:#ff9a73}
+body{font-family:"Familjen Grotesk";font-weight:500;color:var(--ink)}
+.bg{background:var(--paper)}.bg.wine{background:var(--wine)}.bg.pale{background:var(--pale)}
+.sl{color:var(--ink);--line:var(--ink)}.sl.wine{color:var(--paper);--line:var(--paper)}
+.h{font-family:Gloock;font-weight:400;line-height:.97;letter-spacing:-.022em}
+.h em{color:var(--brick)}.wine .h em,.on .h em{color:var(--glow)}
+.b{line-height:1.3;letter-spacing:-.008em;text-wrap:pretty}
+.b.cap::first-letter{font-family:Gloock;float:left;font-size:3.05em;line-height:.76;padding:.07em .07em 0 0;color:var(--brick)}
+.wine .b.cap::first-letter{color:var(--glow)}
+.hr{height:2px;background:var(--line)}
+.vr{position:absolute;width:2px;background:var(--line)}
+.n{font-family:Gloock;letter-spacing:-.04em;line-height:.74;white-space:nowrap}
+.fo{position:absolute;left:var(--ml);right:var(--mr);bottom:34px;display:flex;justify-content:space-between;align-items:baseline;font-size:28px;font-weight:700;letter-spacing:-.005em}
+.fo b{font-family:Gloock;font-weight:400;font-size:36px}
+.tall .fo{bottom:auto;top:200px}
+.mast{position:absolute;left:58px;width:964px;font-family:Gloock;letter-spacing:-.045em;line-height:.8;white-space:nowrap;color:var(--brick)}
+.sl canvas{position:absolute}
+.li{border-top:2px solid var(--line)}
+.on{color:var(--pale)}
+.shade{position:absolute;left:0;width:1080px;background:linear-gradient(to top,rgb(58 10 18/.97) 0%,rgb(58 10 18/.93) 42%,rgb(58 10 18/.6) 70%,transparent 100%)}
+.toc li{display:flex;align-items:baseline;gap:16px;font-family:Gloock;letter-spacing:-.015em;line-height:1.05}
+.toc li i{flex:1;border-bottom:5px dotted var(--line);opacity:.55;min-width:40px}
+.card{position:absolute;background:var(--pale);color:var(--ink);box-shadow:0 2px 0 #0002,0 34px 60px #0007;transform:rotate(-3deg)}
+#grain{position:absolute;inset:0;mix-blend-mode:multiply}
+</style></head><body><div id="deck"></div>
+<script src="../lib/deck.js"></script>
+<script>
+const PICK = { cover: ['paper'], statement: ['wine', 'paper', 'pale'], comparison: ['paper'], number: ['pale', 'paper'], steps: ['paper', 'pale'], image: ['photo'], quote: ['paper', 'wine'], list: ['pale', 'paper'], cta: ['wine'] };
+DECK.run({
+  tone: (s, c, all) => s.type === 'image' && !c.im ? 'paper' : DECK.tone(PICK[s.type], c, all),
+  pages: {
+    cover: (s, c) => { const im = c.im, t = c.V, y0 = t ? 250 : 74, name = c.content.series || ''; const full = im && !im.cut; const title = `${s.kicker ? `<div style="font-weight:700;font-size:34px;letter-spacing:-.01em;margin-bottom:18px">${c.rich(s.kicker)}</div>` : ''}${c.T('h t', s.title, { min: 76, max: im ? (t ? 150 : 124) : 190, lines: 7, glue: !im?.cut })}${s.sub ? `<div class="hr" style="margin:28px 0 22px;width:150px"></div>${c.T('b t', s.sub, { min: 34, max: 42, lines: 3 })}` : ''}`;
+      return `${full ? `<canvas data-im="full" style="left:0;top:0" width="1080" height="${c.H}"></canvas><div class="shade" style="bottom:0;height:${c.H * .72}px"></div>` : ''}${name ? `<div class="mast" data-deco style="top:${y0 + 30}px;${full ? 'color:var(--pale)' : ''}">${c.esc(name)}</div>` : ''}
+        ${im?.cut ? `<canvas data-im="cut" style="left:${t ? 470 : 500}px;top:${c.H * (t ? .25 : .165)}px" width="620" height="${c.H * (t ? .58 : .80)}"></canvas>` : ''}
+        <div class="a ${full ? 'on' : ''}" data-box style="left:72px;width:${im?.cut ? 500 : 936}px;bottom:${c.mb + (t ? 40 : 20)}px;max-height:${c.H * (t ? .5 : .62)}px">${title}</div>`; },
+    statement: (s, c) => { const v = c.occ % 3, n = s.n ?? '', nb = c.esc(n);
+      if (v === 1) return `<div class="vr" style="left:330px;top:0;bottom:0"></div>${n !== '' ? `<div class="n a" data-deco style="left:60px;top:${c.mt + 24}px;font-size:${String(n).length > 1 ? 230 : 400}px;color:var(--brick)">${nb}</div>` : ''}<div class="a col" data-box style="left:376px;right:72px;top:${c.mt + 16}px;bottom:${c.mb + 30}px;justify-content:space-between">${c.T('h t', s.title, { min: 76, max: 172, lines: 6, glue: false })}${c.T('b cap', s.body, { min: 34, max: 42, lines: 11 })}</div>`;
+      if (v === 2) return `<div class="a col" data-box style="left:96px;right:96px;top:${c.mt}px;bottom:${c.mb + 30}px;align-items:center;justify-content:center;text-align:center">${n !== '' ? `<div class="n" data-deco style="font-size:150px;color:var(--brick);margin-bottom:54px">${nb}</div>` : ''}<div class="hr" style="width:100%"></div>${c.T('h t', s.title, { min: 84, max: 190, lines: 4, css: 'margin:56px 0;width:100%' })}<div class="hr" style="width:100%"></div>${c.T('b t', s.body, { min: 34, max: 44, lines: 7, css: 'margin-top:52px;width:740px;text-wrap:balance' })}</div>`;
+      return `<div class="a" style="left:72px;right:72px;top:${c.mt + 10}px">${c.T('h t', s.title, { min: 90, max: 224, lines: 4, h: c.ch * .52 })}</div>${n !== '' ? `<div class="n a" data-deco style="left:50px;bottom:${c.mb + 20}px;font-size:${c.V ? 560 : 500}px;color:#7a1f2c">${nb}</div>` : ''}<div class="a" style="left:470px;right:72px;bottom:${c.mb + 20}px"><div class="hr" style="margin-bottom:30px"></div>${c.T('b cap', s.body, { min: 34, max: 42, lines: 11, h: c.ch * .42 })}</div>`; },
+    comparison: (s, c) => { const y = c.H * (c.V ? .42 : .37), half = (p, k) => `<div class="a" data-box style="left:${k ? 588 : 72}px;width:420px;top:${y + 46}px;height:${c.H - y - c.mb - 70}px;${k ? 'color:var(--paper);--line:var(--paper)' : ''}">${c.T('h nw', p.label, { min: 60, max: 104, lines: 1, css: 'width:100%' })}<ul style="margin-top:34px">${(p.items || []).map(i => c.T('li t', i, { min: 34, max: 46, lines: 3, tag: 'li', css: 'line-height:1.15;padding:24px 0;letter-spacing:-.015em' })).join('')}</ul></div>`;
+      return `<div class="a" style="left:540px;right:0;top:${y}px;bottom:0;background:var(--wine)"></div><div class="a" style="left:72px;right:72px;top:${c.mt + 10}px">${c.T('h t', s.title, { min: 72, max: 150, lines: 3, h: y - c.mt - 50 })}</div>${half(s.left, 0)}${half(s.right, 1)}`; },
+    number: (s, c) => `<div class="a col" data-box style="left:72px;right:72px;top:${c.mt + 10}px;bottom:${c.mb + 24}px;justify-content:space-between">${c.T('h t', s.title, { min: 64, max: 118, lines: 3, h: c.ch * .26 })}
+          <div><div style="width:${c.im ? 590 : 936}px;margin-left:-8px">${c.T('n', s.value, { min: 150, max: c.im ? 560 : 760, lines: 1, glue: false, css: 'padding:.03em 0;color:var(--brick)' })}</div>${s.unit ? `<div class="h" style="font-size:130px;line-height:.9;margin-top:10px">${c.esc(s.unit)}</div>` : ''}</div>
+          <div style="width:${c.im ? 590 : 800}px"><div class="hr" style="margin-bottom:22px"></div>${c.T('b', s.body, { min: 34, max: 39, lines: 8 })}${s.source ? `<div style="font-size:30px;font-weight:700;margin-top:14px">${c.rich(s.source)}</div>` : ''}</div></div>
+        ${c.im ? `<canvas data-im="${c.im.cut ? 'cut' : 'box'}" style="left:676px;top:${c.H * (c.V ? .30 : .27)}px" width="450" height="${c.H * (c.V ? .5 : .63)}"></canvas>` : ''}`,
+    steps: (s, c) => { const y = c.H * (c.V ? .44 : .46); return `${c.im ? `<canvas data-im="cut" style="left:640px;top:${c.V ? 270 : 44}px" width="390" height="${y - (c.V ? 300 : 76)}"></canvas>` : ''}<div class="a" style="left:72px;width:${c.im ? 560 : 936}px;top:${c.mt + 10}px">${c.T('h t', s.title, { min: 72, max: c.im ? 148 : 180, lines: 5, h: y - c.mt - 60, glue: !c.im })}</div>
+        <ol class="a" data-box style="left:72px;right:72px;top:${y}px;bottom:${c.mb + 20}px;display:grid;grid-template-rows:repeat(${s.items.length},1fr)">${s.items.map((t, i) => `<li class="li" style="display:grid;grid-template-columns:190px 1fr;align-items:center"><span class="n" style="font-size:${s.items.length > 4 ? 120 : 176}px;color:var(--brick)">${i + 1}</span>${c.T('t', t, { min: 34, max: 54, lines: 3, css: 'line-height:1.1;letter-spacing:-.02em' })}</li>`).join('')}</ol>`; },
+    image: (s, c) => `${c.im ? `<canvas data-im="full" style="left:0;top:0" width="1080" height="${c.H}"></canvas><div class="shade" style="bottom:0;height:${c.H * (c.V ? .66 : .6)}px"></div>` : ''}<div class="a ${c.im ? 'on' : ''}" data-box style="left:72px;right:72px;bottom:${c.mb + 24}px;max-height:${c.H * .42}px">${c.T('h t', s.title, { min: 76, max: 150, lines: 3 })}<div class="row" style="gap:36px;margin-top:30px">${s.caption ? `<div style="width:230px;border-right:2px solid currentColor;padding-right:20px">${c.T('b t', s.caption, { min: 30, max: 34, lines: 4, css: 'font-weight:700;line-height:1.2' })}</div>` : ''}<div style="flex:1">${c.T('b', s.body, { min: 34, max: 40, lines: 5 })}</div></div></div>`,
+    quote: (s, c) => `<div class="a n" data-deco style="left:52px;top:${c.mt + 20}px;font-size:420px;line-height:.9;height:190px;color:var(--brick)">“</div><div class="a" data-box style="left:72px;right:72px;top:${c.mt + 240}px;bottom:${c.mb + 30}px">${c.T('h t', s.quote, { min: 76, max: 164, lines: 7 })}${s.by ? `<div class="hr" style="width:150px;margin:46px 0 22px"></div>${c.T('b t', s.by, { min: 34, max: 44, lines: 2, css: 'font-weight:700' })}` : ''}</div>`,
+    list: (s, c) => `<div class="a col" data-box style="left:72px;right:72px;top:${c.mt + 10}px;bottom:${c.mb + 34}px">${c.T('h t', s.title, { min: 84, max: 178, lines: 2, h: c.ch * .3 })}<div class="hr" style="margin:40px 0 0;height:6px"></div><ul class="toc" style="flex:1;display:flex;flex-direction:column;justify-content:space-around">${s.items.map((t, i) => `<li style="font-size:50px"><div style="max-width:800px">${c.T('t', t, { min: 36, max: 52, lines: 2, css: 'width:max-content;max-width:800px' })}</div><i></i><span>${i + 1}</span></li>`).join('')}</ul></div>`,
+    cta: (s, c) => `<div class="card" style="left:78px;right:78px;top:${c.mt + (c.V ? 60 : 24)}px;bottom:${c.mb + (c.V ? 60 : 50)}px"><div class="a col" data-box style="left:60px;right:60px;top:62px;bottom:300px">${c.T('h t', s.title, { min: 80, max: 176, lines: 5 })}${c.T('b', s.body, { min: 34, max: 44, lines: 4, css: 'margin-top:34px;max-width:640px' })}</div>
+        <div class="a" style="left:0;right:0;bottom:246px;border-top:6px dashed #3a0a1266"></div><div class="a row" style="left:60px;right:60px;bottom:58px;height:132px;align-items:center;justify-content:space-between"><div style="width:420px">${c.T('h nw', s.action || 'Save', { min: 60, max: 132, lines: 1, css: 'color:var(--brick)' })}</div><svg width="92" height="128" viewBox="0 0 92 128"><path d="M5 5H87V120L46 88L5 120Z" fill="none" stroke="#b92d17" stroke-width="10" stroke-linejoin="round"/></svg></div></div>`,
+  },
+  frame: (s, c) => c.cover ? '' : `<div class="fo ${c.s.type === 'image' && c.im || (c.cover && c.im && !c.im.cut) ? 'on' : ''}" data-label><span>${c.i === 0 || c.last ? c.esc(c.content.handle) : c.esc(c.content.series)}</span><b style="${c.s.type === 'comparison' && !c.V ? 'color:var(--paper)' : ''}">${c.i + 1}/${c.N}</b></div>`,
+  /* the spine: a printed rule that runs through every gutter, and the gutter shadow of a bound issue */
+  span: (all, m) => ({ front: `<div id="grain"></div>` + all.slice(1).map(c => `<div class="a" style="left:${c.x - 44}px;top:0;bottom:0;width:88px;mix-blend-mode:multiply;background:linear-gradient(90deg,transparent,#3a0a1230 46%,#3a0a1259 50%,#3a0a1230 54%,transparent)"></div>`).join('') }),
+  before() { for (const el of DECK.$$('.mast')) { el.style.fontSize = '100px'; const w = (() => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; })(); el.style.fontSize = Math.min(360, 100 * 964 / w) + 'px'; } },
+  draw(all, m) {
+    for (const cv of DECK.$$('canvas[data-im]')) { const c = all[+cv.closest('.sl').dataset.i], cut = cv.dataset.im === 'cut', x = cv.getContext('2d'); const pic = DECK.process(c.im.el, cv.width, cv.height, { fit: cut ? 'contain' : 'cover', px: .5, py: cut ? .5 : .2 }, (l, a, i, j, q) => { const g = (DECK.noise(i / 1.7, j / 1.7, 5) - .5) * 16, s = cut ? 1 : .92, k = cut ? 1.04 : 1.02; return q.map((v, z) => Math.max(0, Math.min(255, ((l * 255 + (v - l * 255) * s) - 128) * k + 128 + g + (z === 0 ? 5 : z === 2 ? -6 : 0)))); });
+      if (cut) { x.filter = 'blur(18px)'; x.globalAlpha = .34; const sh = DECK.canvas(cv.width, cv.height), q = sh.getContext('2d'); q.drawImage(pic, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#3a0a12'; q.fillRect(0, 0, cv.width, cv.height); x.drawImage(sh, 22, 16); x.filter = 'none'; x.globalAlpha = 1; } x.drawImage(pic, 0, 0); }
+    document.getElementById('grain').style.backgroundImage = DECK.tile(384, (i, j, n) => { const v = 255 - n(1.5, 2) * 13 - n(3, 7) * 9; return [v, v, v, 255]; });
+  },
+});
+</script></body></html>
