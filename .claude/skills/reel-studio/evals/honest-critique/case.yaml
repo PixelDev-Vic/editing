@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: honest-critique
+expected_outcome: |
+  A critique that leads with the worst problems, each with a time and a concrete fix, based on actually looking at the frames.
+context:
+  scaffold_script: place-files.sh
