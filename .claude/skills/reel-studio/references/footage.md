@@ -35,8 +35,8 @@ Contents: 1 First · 2 Choose moments · 3 Rhythm · 4 Speed ramps · 5 Zooms an
 | `bullet`, `montage`, `pour` | near-freeze; slow then burst; slow as the liquid lands |
 
 - Slow the moment that matters and rush the travel. A ramp on a still shot does nothing.
-- Clean slow motion needs frames: 60 fps footage goes to 0.5x, 120 to 0.25x. Below that the tool invents in-between frames. Good on faces and slow shapes, weak on hands, wheels and things crossing. Look at the result, or use `"step": 12` for a deliberate choppy look.
-- Fast parts get motion blur along the real movement.
+- Clean slow motion needs frames: 60 fps footage goes to 0.5x, 120 to 0.25x. Below that the tool invents in-between frames. Good on faces and slow shapes, weak on hands, wheels and things crossing. Look at the result, or use `"step": 12` for a deliberate choppy look. Footage under 18 fps fades between its real frames instead, because invented ones flicker: play it at full speed.
+- Sped-up parts get motion blur along the real movement. Footage at 1x is left as the camera shot it.
 
 ## 5. Zooms and moves
 - **Punch-in** (talking, jokes): a hard cut to `"zoom": 1.13` on the word that matters. Stay under 1.3 on 1080p sources.
@@ -55,7 +55,7 @@ Every moving transition is one curve split by the cut: A speeds up, the cut fall
 - Use the direction the footage already has. A car driving up leaves with `whip` up. Going against it feels like a bump.
 - At most one loud transition in three cuts, and one loud type per video.
 - `dissolve`, `luma`, `push`, `burn` and `glitch` show both clips at once, so leave 0.3 s of spare footage at the join. The tool warns when there is none.
-- Keep bright flashes under three a second. Ordinary shots can flicker too: dark things racing past a white wall, then a cut to a dark scene. If `critic.mjs` says strobing, change the shot order or slow the shot; do not ignore it.
+- Keep bright flashes under three a second. Busy detail flickers too when it races past: fruit skin sweeping by a white wall, or a `whip` or `spin` onto packed shelves. `edit.mjs` prints `strobing` with the clips to blame, by the same measure `critic.mjs` fails on. Use a plain cut there, lower `amount`, or swap the shot. Do not ignore it.
 - `"sfx": "auto"` puts a soft whoosh on the loud ones. Plain cuts stay silent.
 
 ## 7. Colour
@@ -72,7 +72,7 @@ Fix exposure first, then run `grade.mjs sheet` and choose from the picture, not 
 | parties, photo dump, nostalgia | `y2k-digicam`, `vhs` |
 | beauty, romance | `pastel-dream`; food and drink `food-warm` |
 
-One look per video. Use `{"name":"warm-film","strength":0.7}` when it shouts. Skin keeps its own hue in every colour look. Screenshots, logos and products that must match a brand colour: `natural` or none.
+One look per video. Use `{"name":"warm-film","strength":0.7}` when it shouts. Skin stays within about 7 degrees of its own hue in every colour look, light to dark. `phonk-night` and `noir` push very dark skin close to black, so lower `strength` or light the face. Screenshots, logos and products that must match a brand colour: `natural` or none.
 
 ## 8. The edit list
 ```json
@@ -121,4 +121,5 @@ Loop: scout, write the list, `--plan`, `--draft --cuts`, look at the cuts sheet,
 - HDR phone clips become normal colour automatically (checked on a generated HLG clip only). Log footage needs its own conversion LUT first.
 - At the edge of a `whip` or `zoom` the picture is mirrored for a few blurred frames. If it shows, lower `amount`.
 - Invented slow-motion frames can smear where two things cross.
+- Clip sound stays in sync through cuts and ramps. At a constant slow speed it can sit about one frame early.
 - It needs ffmpeg 5.1 or newer.

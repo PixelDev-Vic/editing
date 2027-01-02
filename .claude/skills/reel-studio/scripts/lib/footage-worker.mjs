@@ -26,7 +26,7 @@ async function moment(R, l, slot) { const c = R.c; if (c.image) return R.get(0);
     for (const j of jobs) { const q = clamp(j[0], R.lo, R.hi), F = await R.get(q); if (j[1] === j[2]) for (let p = 0; p < n; p++) acc[p] += F[p] * j[3]; else { const base = Math.min(q, R.hi - 1); if (base < R.lo) { for (let p = 0; p < n; p++) acc[p] += F[p] * j[3]; } else { const fl = await R.pair(base, false); await R.get(q); smear(F, w, hh, fl, j[1], j[2], j[3], acc, c.draft ? 8 : 14); } } W1 += j[3]; }
     const out = buf('m' + slot, n, Uint8Array); for (let p = 0; p < n; p++) out[p] = acc[p] / W1 + .5; return out; }
   if (Math.abs(f) < .04) return R.get(i); const a = Math.floor(x), t = x - a; const A = await R.get(c.reverse ? a + 1 : a), B = await R.get(c.reverse ? a : a + 1); const [F0, F1] = c.reverse ? [B, A] : [A, B]; const out = buf('m' + slot, n, Uint8Array);
-  if (mode === 'blend') { for (let p = 0; p < n; p++) out[p] = F0[p] * (1 - t) + F1[p] * t + .5; return out; } const pr = await R.pair(a, true); return interpolate(F0, F1, w, hh, pr, t, out); }
+  if (mode === 'blend' || mode === 'soft') { for (let p = 0; p < n; p++) out[p] = F0[p] * (1 - t) + F1[p] * t + .5; return out; } const pr = await R.pair(a, true); return interpolate(F0, F1, w, hh, pr, t, out); }
 
 /* ---------- camera: affine resampling with mirrored edges, gamma-aware motion blur ---------- */
 const mir = (i, n) => { const m = 2 * n; i = ((i % m) + m) % m; return i < n ? i : m - 1 - i; }; const SQ = Float32Array.from({ length: 256 }, (_, i) => i * i);
