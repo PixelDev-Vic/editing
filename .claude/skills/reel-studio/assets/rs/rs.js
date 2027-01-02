@@ -145,7 +145,8 @@
   const clips = () => RS._clips ||= [...document.querySelectorAll('[data-start][data-duration]')].filter(e => !e.hasAttribute('data-composition-id') && !/^(AUDIO)$/.test(e.tagName));
   const runHooks = t => { const fr = Math.floor(t * RS.fps + 1e-4); for (const h of window.__rsFrame) h(t, fr); for (const c of clips()) { const s = +c.dataset.start, on = t >= s - 1e-4 && t < s + +c.dataset.duration - 1e-4; c.style.visibility = on ? '' : 'hidden'; } };
   /* the renderer calls this; awaiting it guarantees the frame is fully painted */
-  window.__rsSeek = async t => { for (const tl of Object.values(window.__timelines)) tl.totalTime(Math.max(0, t), false); runHooks(t);
+  /* always arrive from before: going backward, GSAP applies overlapping tweens in reverse order and another one wins, so a frame would depend on where the page was last */
+  window.__rsSeek = async t => { t = Math.max(0, t); for (const tl of Object.values(window.__timelines)) { if (t <= tl.totalTime()) tl.totalTime(0, true).totalTime(1e-4, true); if (t > 1e-4) tl.totalTime(t, false); else tl.totalTime(0, true); } runHooks(t);
     if (window.__rsVideo) await window.__rsVideo(t); };
 
   /* dev player: open index.html in any browser to watch it loop with a scrubber. Off inside renderers and editors. */

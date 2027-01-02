@@ -76,7 +76,7 @@ node scripts/render.mjs <folder> --out x.mov        transparent overlay for anot
 ```
 
 ## 9. Traps
-- `gsap.from` and `gsap.to` record start values when first rendered: for anything that appears later in the timeline use `fromTo` with `immediateRender:false`, or the element flashes early. **And give it that same start state with a `tl.set` at the moment it first appears.** If the element is visible before its tween with any other value (colour, scale, a dim opacity), the frame depends on which way the renderer arrived, and it pops where render workers meet. `scripts/twice.mjs` finds these.
+- `gsap.from` and `gsap.to` record start values when first rendered: for anything that appears later in the timeline use `fromTo` with `immediateRender:false`, or the element flashes early. Give it the same start state with a `tl.set` where it first appears, so it does not change look when its move begins. The engine always arrives at a frame from earlier in time, so overlapping moves resolve the same way every time; canvases you draw yourself must still be cleared on every frame. `scripts/twice.mjs` proves both.
 - GSAP percentage keyframes stop at every key unless you set `easeEach:'none'`. Use `RS.through`.
 - Out-eases finish early: `expo.out` has covered 90% of its distance after a third of its time. Schedule the next move from there, not from the tween's end.
 - `filter: blur()` on large layers is slow. Use `--blur` at render time for motion blur.
